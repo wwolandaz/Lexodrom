@@ -113,7 +113,7 @@ class Bank {
     double normalized(int id) const;
     static double norm(int id, int p, int v);
     static int raw(int id, int p, double v);
-    static std::string label(int id, int p, int v);
+    std::string label(int id, int p, int v) const;
 };
 class Lane;
 struct Mixing;

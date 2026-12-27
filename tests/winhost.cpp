@@ -58,6 +58,13 @@ int main(int argc, char **argv) {
         CHECK(!unit->getProgramName(list.id, p, title));
         CHECK(!ctl->getParamStringByValue(0, p / 298., label) && !memcmp(title, label, sizeof(title)));
         CHECK(!ctl->setParamNormalized(0, p / 298.));
+        if (p == 73) {
+            String128 text{};
+            ParamValue position = 0;
+            CHECK(!ctl->getParamStringByValue(25, 1., text));
+            CHECK(!memcmp(text, u"PREDELAY 510 ms", sizeof(u"PREDELAY 510 ms")));
+            CHECK(!ctl->getParamValueByString(25, text, position) && position == 1.);
+        }
         MemoryStream data;
         CHECK(!fx->getState(&data) && data.getSize() > 8 && !memcmp(data.getData(), "LX01", 4));
         CHECK(!data.seek(0, 0, nullptr) && !fx->setState(&data));

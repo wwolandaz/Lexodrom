@@ -1,5 +1,5 @@
 #include "editor.hpp"
-#include "predelay.hpp"
+#include "units.hpp"
 #include <cmath>
 #include <string_view>
 namespace lx {
@@ -65,66 +65,8 @@ int Editor::tapFor(int i) const {
     }
     return -1;
 }
-static double reflection(int t) {
-    if (t < 98) {
-        int code = (65 * t * (t + 4) + 243) / 384;
-        switch (t) {
-        case 15:
-        case 16:
-        case 45:
-        case 46:
-        case 54:
-        case 55:
-        case 72:
-        case 97:
-            ++code;
-            break;
-        case 85:
-        case 88:
-            --code;
-            break;
-        }
-        return code * 48. / 1625;
-    }
-    if (t == 159)
-        return 4096 * 48. / 1625;
-    int ms = t < 148 ? t - 48 : t < 198 ? 2 * t - 196 : t < 248 ? 4 * t - 592 : 8 * t - 1584;
-    int code = (ms * 1625 + (t < 114 ? 0 : t < 248 ? 18 : 16)) / 48;
-    switch (t) {
-    case 102:
-    case 109:
-    case 185:
-    case 267:
-    case 271:
-    case 272:
-    case 278:
-        --code;
-        break;
-    }
-    return code * 48. / 1625;
-}
 double Editor::tapUnit(int i, int raw) const {
-    auto tap = preset().taps[tapFor(i)];
-    if (i == tap.delay)
-        return preset().model == 1 ? reflection(raw - 400) : 2. * raw;
-    if (preset().model == 1) {
-        int n = clamp(530 - raw, 0, 35);
-        int g = n < 7    ? 31 - (7 * n + 2) / 5
-                : n < 16 ? 28 - n
-                : n < 21 ? (70 - 2 * n) / 3
-                : n < 25 ? 30 - n
-                         : (36 - n) / 2;
-        return g ? 20 * log10(g / 31.) : -60;
-    }
-    if (!raw)
-        return -60;
-    if (preset().model == 3)
-        return 20 * log10(raw / 15.);
-    return -.5 * (raw <= 2    ? 96 - 12 * (raw - 1)
-                  : raw <= 8  ? 84 - 6 * (raw - 2)
-                  : raw <= 15 ? 48 - 4 * (raw - 8)
-                  : raw <= 24 ? 20 - 2 * (raw - 15)
-                              : 26 - raw);
+    return units::tap(s, i, raw);
 }
 int Editor::nearest(int i, double v) const {
     auto c = preset().c[i];
@@ -145,28 +87,8 @@ static constexpr int ratios[] = {10, 11, 12, 13, 14, 15, 16,  17,  18,  19,  20,
 string Editor::label(int k, bool editing) const {
     int v = value(k);
     auto unit = [&](string text, const char *u) { return editing ? text : text + u; };
-    if (k >= Start) {
-        int i = k - Start;
-        auto c = preset().c[i];
-        int x = clamp(v, c.lo, c.hi);
-        if (i == 5)
-            if (auto p = pdl::forId(preset().id))
-                return unit(decimal(p->display(x)), " ms");
-        int t = tapFor(i);
-        if (t >= 0) {
-            double f = tapUnit(i, x);
-            if (preset().taps[t].delay == i)
-                return unit(decimal(f), " ms");
-            return f <= -60 ? "OFF" : unit(decimal(f), " dB");
-        }
-        if (c.role == ControlRole::Mix) {
-            if (preset().model == 1)
-                return unit(to_string(x - 462), "%");
-            if (preset().model == 2)
-                return unit(to_string(lround(100. * x / 255)), "%");
-        }
-        return to_string(v);
-    }
+    if (k >= Start)
+        return units::format(s, k - Start, v, editing);
     switch (baseId(k)) {
     case Ring:
         if (v < 36)
@@ -193,6 +115,8 @@ string Editor::label(int k, bool editing) const {
     }
 }
 optional<int> Editor::parse(int k, string text) const {
+    if (k >= Start)
+        return units::parse(s, k - Start, text);
     for (auto &c : text) {
         if (c == ',')
             c = '.';
@@ -204,21 +128,11 @@ optional<int> Editor::parse(int k, string text) const {
         a.remove_prefix(1);
     while (a.ends_with(' '))
         a.remove_suffix(1);
-    bool raw = k >= Start && a.starts_with('#');
-    if (raw)
-        a.remove_prefix(1);
     int id = baseId(k);
-    if (!raw) {
-        if (a == "off" && (id == LF || id == HF || id == Ring))
-            return spec[k].initial;
-        if (id == Ring && (a == "inf" || a == "inf:1"))
-            return 72;
-        if (k >= Start) {
-            int t = tapFor(k - Start);
-            if (t >= 0 && preset().taps[t].level == k - Start && (a == "off" || a == "-inf"))
-                return range(k).lo;
-        }
-    }
+    if (a == "off" && (id == LF || id == HF || id == Ring))
+        return spec[k].initial;
+    if (id == Ring && (a == "inf" || a == "inf:1"))
+        return 72;
     bool negative = a.starts_with('-');
     if (negative || a.starts_with('+'))
         a.remove_prefix(1);
@@ -247,55 +161,34 @@ optional<int> Editor::parse(int k, string text) const {
     while (u.starts_with(' '))
         u.remove_prefix(1);
     string_view expected;
-    if (!raw) {
-        if (k >= Start) {
-            int i = k - Start, t = tapFor(i);
-            auto route = i == 5 ? pdl::forId(preset().id) : nullptr;
-            if (route || t >= 0) {
-                bool time = route || preset().taps[t].delay == i;
-                expected = time ? "ms" : "db";
-                if (time && u == "s") {
-                    x *= 1000;
-                    u = "ms";
-                }
-                if (route)
-                    x = clamp((x - route->baseMs) * 34 / route->stride, 0., double(route->stop));
-                else
-                    x = nearest(i, x);
-            } else if (preset().c[i].role == ControlRole::Mix &&
-                       (preset().model == 1 || preset().model == 2)) {
-                expected = "%";
-                x = preset().model == 1 ? 462 + x : 255 * x / 100;
-            }
-        } else if (id == Ring) {
-            if (u != ":1" && (value(k) < 36 || u == "db" || negative)) {
-                expected = "db";
-                x = 36 - round(abs(x));
-            } else {
-                if (x <= 0 || (!u.empty() && u != ":1"))
-                    return {};
-                for (int j = 0; j < 35; j++)
-                    if (x * 20 < ratios[j] + ratios[j + 1])
-                        return 36 + j;
-                return 71;
-            }
-        } else if (id == LF || id == HF) {
-            expected = "hz";
-            if (u == "k" || u == "khz") {
-                u = "hz";
-                x *= 1000;
-            }
-        } else if (id == Attack || id == Release) {
-            expected = "ms";
-            if (u == "s") {
-                u = "ms";
-                x *= 1000;
-            }
+    if (id == Ring) {
+        if (u != ":1" && (value(k) < 36 || u == "db" || negative)) {
+            expected = "db";
+            x = 36 - round(abs(x));
         } else {
-            expected = id == Wet ? "%" : "db";
-            if (id != Threshold)
-                x *= 10;
+            if (x <= 0 || (!u.empty() && u != ":1"))
+                return {};
+            for (int j = 0; j < 35; j++)
+                if (x * 20 < ratios[j] + ratios[j + 1])
+                    return 36 + j;
+            return 71;
         }
+    } else if (id == LF || id == HF) {
+        expected = "hz";
+        if (u == "k" || u == "khz") {
+            u = "hz";
+            x *= 1000;
+        }
+    } else if (id == Attack || id == Release) {
+        expected = "ms";
+        if (u == "s") {
+            u = "ms";
+            x *= 1000;
+        }
+    } else {
+        expected = id == Wet ? "%" : "db";
+        if (id != Threshold)
+            x *= 10;
     }
     if (!u.empty() && u != expected)
         return {};

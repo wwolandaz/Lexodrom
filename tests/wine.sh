@@ -9,6 +9,7 @@ if [[ ! -f "$WINEPREFIX/system.reg" ]];then wineboot -i;fi
 wine "$build/tests/text_test.exe"
 wine "$build/tests/sync_test.exe"
 wine "$build/tests/state_test.exe"
+wine "$build/tests/units_test.exe"
 wine "$build/tests/factory_test.exe"
 wine "$build/tests/editor_test.exe"
 base="dist/Lexodrom-$(cat VERSION)-Windows-x64-VST3"

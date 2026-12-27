@@ -204,7 +204,7 @@ bool Editor::finish(bool keep) {
             }
             int k = e.id;
             input.reset();
-            if (v)
+            if (v && *v != value(k))
                 set(k, *v);
         } else
             input.reset();

@@ -1,3 +1,4 @@
+#include "units.hpp"
 #include "state_codec.hpp"
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
 #include "public.sdk/source/common/pluginview.h"
@@ -149,6 +150,25 @@ class Plugin final : public SingleComponentEffect {
         auto &b = *core.state;
         int p = b.selected();
         UString(s, 128).fromAscii(b.label(k, p, b.raw(k, p, x)).c_str());
+        return kResultOk;
+    }
+    tresult PLUGIN_API getParamValueByString(ParamID k, Vst::TChar *text, ParamValue &value) override {
+        if (!text || k >= lx::Params)
+            return kInvalidArgument;
+        if (k < lx::Start)
+            return SingleComponentEffect::getParamValueByString(k, text, value);
+        std::string str;
+        for (int j = 0; j < 128 && text[j]; ++j) {
+            if (text[j] > 127)
+                return kResultFalse;
+            str += char(text[j]);
+        }
+        auto &b = *core.state;
+        int p = b.selected();
+        auto raw = lx::units::parse(b.snapshot(p), k - lx::Start, str);
+        if (!raw)
+            return kResultFalse;
+        value = b.norm(k, p, *raw);
         return kResultOk;
     }
     tresult PLUGIN_API getState(IBStream *st) override {

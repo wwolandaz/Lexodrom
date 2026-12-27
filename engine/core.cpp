@@ -1,7 +1,7 @@
 #if defined(__x86_64__)
 #include "resampling/sse.hpp"
 #endif
-#include "predelay.hpp"
+#include "units.hpp"
 #include "core.hpp"
 #include "tempo_sync.hpp"
 #include "relex_dsp.h"
@@ -173,7 +173,7 @@ int Bank::raw(int id, int p, double v) {
     auto [lo, hi] = rangeFor(id, p);
     return lo + int(lround(clamp(isfinite(v) ? v : 0., 0., 1.) * (hi - lo)));
 }
-string Bank::label(int id, int p, int v) {
+string Bank::label(int id, int p, int v) const {
     if (!id)
         return bank[clamp(v, 0, Count - 1)].name;
     if (id == Ring)
@@ -186,16 +186,8 @@ string Bank::label(int id, int p, int v) {
         return v ? "Tap " + to_string(v) : "Auto";
     if (id >= External && id <= Bypass)
         return v ? "On" : "Off";
-    if (id >= Start) {
-        auto &c = bank[p].c[id - Start];
-        if (id == Start + 5 && bank[p].model == 0)
-            if (auto r = pdl::forId(bank[p].id)) {
-                char text[48];
-                snprintf(text, sizeof text, "PREDELAY %g ms", r->display(v));
-                return text;
-            }
-        return c.name ? string(c.name) + " " + to_string(v) : "-";
-    }
+    if (id >= Start)
+        return units::hostLabel(snapshot(p), id - Start, v);
     char a[40];
     snprintf(a, sizeof a, "%.1f%s", id <= Output ? v * .1 : double(v),
              id == Wet                                                        ? "%"

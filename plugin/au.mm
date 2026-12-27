@@ -1,3 +1,4 @@
+#include "units.hpp"
 #include "state_codec.hpp"
 #import "view.hpp"
 #import <AudioUnit/AUCocoaUIView.h>
@@ -132,6 +133,7 @@ class Lexodrom final : public AUBase {
                 info.unit = kAudioUnitParameterUnit_Milliseconds;
         } else {
             snprintf(info.name, sizeof info.name, "Fader %02u", id - lx::Start + 1);
+            info.flags |= kAudioUnitParameterFlag_ValuesHaveStrings;
             info.maxValue = 1;
             info.defaultValue = Bank::norm(id, Default, bank[Default].c[id - lx::Start].initial);
         }
@@ -227,6 +229,14 @@ class Lexodrom final : public AUBase {
     }
     OSStatus GetPropertyInfo(UInt32 id, UInt32 s, UInt32 e, UInt32 &n, bool &w) override {
         if (!s && !e) {
+            if (id == kAudioUnitProperty_ParameterStringFromValue ||
+                id == kAudioUnitProperty_ParameterValueFromString) {
+                n = id == kAudioUnitProperty_ParameterStringFromValue
+                        ? sizeof(AudioUnitParameterStringFromValue)
+                        : sizeof(AudioUnitParameterValueFromString);
+                w = false;
+                return noErr;
+            }
             if (id == kAudioUnitProperty_CocoaUI) {
                 n = sizeof(AudioUnitCocoaViewInfo);
                 w = false;
@@ -259,6 +269,31 @@ class Lexodrom final : public AUBase {
         if (id == kAudioUnitProperty_PresentPreset)
             updateName();
         if (!s && !e) {
+            if (id == kAudioUnitProperty_ParameterStringFromValue) {
+                auto &a = *static_cast<AudioUnitParameterStringFromValue *>(data);
+                auto &b = *core.state;
+                int p = b.selected();
+                if (a.inParamID < lx::Start || a.inParamID >= Params)
+                    return kAudioUnitErr_InvalidParameter;
+                const int v = a.inValue ? Bank::raw(a.inParamID, p, *a.inValue) : b.get(a.inParamID);
+                auto label = b.label(a.inParamID, p, v);
+                a.outString = CFStringCreateWithCString(nullptr, label.c_str(), kCFStringEncodingUTF8);
+                return a.outString ? noErr : kAudioUnitErr_InvalidPropertyValue;
+            }
+            if (id == kAudioUnitProperty_ParameterValueFromString) {
+                auto &a = *static_cast<AudioUnitParameterValueFromString *>(data);
+                char text[193];
+                if (a.inParamID < lx::Start || a.inParamID >= Params || !a.inString ||
+                    !CFStringGetCString(a.inString, text, sizeof text, kCFStringEncodingUTF8))
+                    return kAudioUnitErr_InvalidParameter;
+                auto &b = *core.state;
+                int p = b.selected();
+                auto raw = units::parse(b.snapshot(p), a.inParamID - lx::Start, text);
+                if (!raw)
+                    return kAudioUnitErr_InvalidPropertyValue;
+                a.outValue = Bank::norm(a.inParamID, p, *raw);
+                return noErr;
+            }
             if (id == kZoom) {
                 int ms = zoomMs.load();
                 memcpy(data, &ms, sizeof ms);

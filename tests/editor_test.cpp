@@ -91,7 +91,12 @@ int main() {
                 enter(5, "#" + to_string(code));
                 REQUIRE(b.get(25) == code);
                 enter(5, decimal(q->display(code)) + " ms");
-                REQUIRE(b.get(25) == min(code, q->stop));
+                REQUIRE(b.get(25) == code);
+                if (code > q->stop) {
+                    enter(5, "#0");
+                    enter(5, decimal(q->display(code)) + " ms");
+                    REQUIRE(b.get(25) == q->stop);
+                }
                 delays++;
             }
         }

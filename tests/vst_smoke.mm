@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
         d.outputs = &z;
         d.numInputs = d.numOutputs = 1;
         d.processContext = &ctx;
-        CHECK(!ctl->setParamNormalized(16, 3. / 15));
+        CHECK(!ctl->setParamNormalized(16, 0));
         double sum = 0;
         for (int i = 0; i < 175; i++) {
             CHECK(!proc->process(d));
@@ -94,6 +94,15 @@ int main(int argc, char **argv) {
         }
         CHECK(sum > 0 && isfinite(sum));
         wait(1.5);
+        click(w, 648, 431);
+        type(w, "0,51 s\r");
+        CHECK(ctl->getParamNormalized(25) == 1.);
+        wait(1.5);
+        capture(w, @"Faders.png");
+        click(w, 648, 431);
+        type(w, "24 ms\r");
+        CHECK(std::abs(ctl->getParamNormalized(25) - 12. / 255) < 1e-6);
+        CHECK(!ctl->setParamNormalized(16, 3. / 15));
         for (int i = 0; i < 3; i++)
             click(w, 767, 580);
         click(w, 99, 431);

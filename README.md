@@ -21,6 +21,12 @@ Click a value to select the number. Click again to place the cursor. Drag or hol
 
 Press Enter to apply an edit or Esc to cancel. Tab and Shift+Tab apply the value and move between fields. The editor accepts decimal points or commas, units appropriate to the parameter and a raw fader position prefixed with `#`. The single-line fields accept Latin text. Pasted text can include a typographic minus, an infinity symbol or a nonbreaking space. The editor rejects the entire paste if it is too long or contains unsupported characters.
 
+### Instrument faders
+
+The 224X, PCM70, 480L and 300L faders share the same readouts in the editor and in hosts that request AU or VST3 parameter strings. Enter a time such as `510 ms` or `0.51 s`, a frequency such as `2.862 kHz`, or a level such as `-12 dB`. Use the displayed names for switches and modes. PCM70 pitch accepts both `Db4` and `C#4`. Bare numbers use the editing scale, with frequencies in Hz.
+
+The editor selects the nearest available setting. Several fader positions may share a readout. Re-entering that readout preserves the current setting. Reverb time and spread can depend on size and link mode. Controls with a unitless scale on the device keep that scale. The position stored in a project or automation lane stays the same.
+
 ## Build from source
 
 Use CMake 3.25 or newer, Ninja and a C++23 toolchain. The repository includes the required SDK sources and generated kernels. The [VERSION](VERSION) file sets the plug-in version.

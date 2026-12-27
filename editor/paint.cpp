@@ -143,7 +143,7 @@ void Editor::drawFaders() {
         } else
             c.text({x - 54, 396, 108, 22}, title, ink, fs, true, 1);
         glass(c, field(i));
-        drawInput(k, field(i), green, label(k).size() > 7 ? 13 : 16);
+        drawInput(k, field(i), green, label(k).size() > 10 ? 11 : label(k).size() > 7 ? 13 : 16);
         for (int j = 0; j <= 10; j++) {
             int y = 475 + lround(16.7 * j), w = j % 2 ? 21 : 27;
             for (int sign : {-1, 1})
