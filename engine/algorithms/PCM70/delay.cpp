@@ -1,8 +1,8 @@
 // PCM70/delay
-// Шесть голосов задержки с раздельной панорамой. Общий сдвиг уровня применяется до квантования каждого голоса.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Six delay voices with independent pan controls. The master level offset applies before quantization of each voice.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-10.hpp, 70-2-11.hpp, 70-2-12.hpp, 70-2-13.hpp, 70-2-14.hpp
 //   70-2-15.hpp, 70-2-16.hpp, 70-2-17.hpp, 70-2-18.hpp, 70-2-62.hpp
 #include "graph.hpp"

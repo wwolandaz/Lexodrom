@@ -1,8 +1,8 @@
 // PCM70/mod_delay
-// Задержка с парными выходами первых голосов. Время фиксации второго множителя смещено относительно первого.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Delay with paired outputs for the first voices. The two multipliers latch at different times.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-3-10.hpp, 70-3-11.hpp, 70-3-12.hpp, 70-3-13.hpp, 70-3-14.hpp
 //   70-3-15.hpp, 70-3-16.hpp
 #include "graph.hpp"

@@ -1,7 +1,7 @@
 // 224X/vintage03
-// Программа 03. Монофонический вход, раздельные выходы и кольцевая память. Ключи фейдеров приведены в файле пресета.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/224X/
+// Program 03. Mono input, separate outputs and a ring buffer. See the preset file for fader keys.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/224X/
 //   224-03.hpp
 #include "graph.hpp"
 namespace rg {

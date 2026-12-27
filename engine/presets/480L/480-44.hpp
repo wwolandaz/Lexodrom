@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-44 · 5.4 DOUBLER
-// Один пресет. Общая арифметика в algorithms/480L/multitap.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/multitap.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,16 +9,16 @@ Stereo kernel_480L_multitap(Dsp &,uint32_t,int,int);
 namespace p480_44 {
 
 static constexpr Patch dsp{kernel_480L_multitap, "480L/multitap", R"DSP(480L · 5.4 DOUBLER
-48000 Гц · входов 2 · выходов 2 · 171 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 171 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-├─ NUMBER задаёт число пар на канал, SLOPE задаёт уровни пар
-├─ SIGNS задаёт полярность второго отвода каждой пары
-└─ Вращающиеся пары SPIN / WANDER
-Коды SPIN 44, WANDER 190.
+Modulation and controllers
+├─ NUMBER sets pairs per channel. SLOPE sets pair levels.
+├─ SIGNS sets the polarity of the second tap in each pair
+└─ SPIN / WANDER rotating tap pairs
+Codes SPIN 44, WANDER 190.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    5       0 … 48        44   SPN SPIN RATE           Controller
    2       0 … 255      170   SLP SLOPE               Controller
    3       0 … 255        8   LNG LENGTH MSEC         Graph
@@ -35,88 +35,88 @@ static constexpr Patch dsp{kernel_480L_multitap, "480L/multitap", R"DSP(480L · 
   13       0 … 63         0   HPR HIGH PASS R HZ      Graph · MultiFilter480
   14       0 … 1          0   SGN SIGNS 1=POS         Controller
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Многоотводная задержка. В каждом файле пресета заданы позиции и коэффициенты чтения.
-Память · записей A = 8, B = 10. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z4
-   └─ отвод p[61] · 1 ← A1 · p[68] · сумма
-      ├─ отвод p[7] · 1923 ← A8 · p[147] · сумма
-      │  ├─ отвод p[138] · 581 ← ↩ A8
-      │  ├─ отвод p[125] · 503 ← A7 · p[133] · сумма
-      │  │  ├─ отвод p[125] · 503 ← ↩ A7
-      │  │  ├─ отвод p[115] · 188 ← A6 · p[120] · сумма
-      │  │  │  ├─ отвод p[115] · 188 ← ↩ A6
-      │  │  │  ├─ отвод p[104] · 59 ← см. A5
-      │  │  │  ├─ вход R
-      │  │  │  ├─ вход L
-      │  │  │  ├─ отвод p[80] · 1 ← см. A3
-      │  │  │  └─ отвод p[92] · 1 ← см. A4
-      │  │  ├─ отвод p[104] · 59 ← A5 · p[110] · сумма
-      │  │  │  ├─ отвод p[104] · 59 ← ↩ A5
-      │  │  │  ├─ вход R
-      │  │  │  ├─ вход L
-      │  │  │  ├─ отвод p[80] · 1 ← см. A3
-      │  │  │  └─ отвод p[92] · 1 ← см. A4
-      │  │  ├─ вход R
-      │  │  ├─ вход L
-      │  │  ├─ отвод p[80] · 1 ← A3 · p[86]
-      │  │  │  └─ отвод p[80] · 1 ← ↩ A3
-      │  │  └─ отвод p[92] · 1 ← A4 · p[99]
-      │  │     └─ отвод p[92] · 1 ← ↩ A4
-      │  ├─ отвод p[115] · 188 ← см. A6
-      │  ├─ отвод p[104] · 59 ← см. A5
-      │  ├─ вход R
-      │  ├─ вход L
-      │  ├─ отвод p[80] · 1 ← см. A3
-      │  └─ отвод p[92] · 1 ← см. A4
-      ├─ отвод p[3] · 1823 ← см. A8
-      ├─ кадр −1 ← Z1
-      │  └─ отвод p[170] · 1702 ← см. A8
-      └─ кадр −1 ← Z0 · сумма
-         ├─ отвод p[166] · 4093 ← см. A8
-         ├─ отвод p[162] · 1484 ← см. A8
-         ├─ отвод p[156] · 1374 ← см. A8
-         ├─ отвод p[152] · 1303 ← см. A8
-         └─ отвод p[144] · 1155 ← см. A8
-Выход R
-└─ кадр −1 ← Z5
-   └─ отвод p[60] · 1 ← B1 · p[72] · сумма
-      ├─ отвод p[13] · 1957 ← B10 · p[157] · сумма
-      │  ├─ отвод p[150] · 580 ← ↩ B10
-      │  ├─ отвод p[136] · 357 ← B9 · p[145] · сумма
-      │  │  ├─ отвод p[136] · 357 ← ↩ B9
-      │  │  └─ отвод p[139] · 58 ← B8 · p[141] · сумма
-      │  │     ├─ отвод p[123] · 131 ← см. B7
-      │  │     └─ отвод p[126] · 19 ← см. B6
-      │  └─ отвод p[139] · 58 ← см. B8
-      ├─ отвод p[9] · 1812 ← см. B10
-      ├─ отвод p[5] · 1702 ← см. B10
-      ├─ отвод p[1] · 4092 ← см. B10
-      ├─ кадр −1 ← Z3
-      │  └─ отвод p[168] · 1483 ← см. B10
-      └─ кадр −1 ← Z2 · сумма
-         ├─ отвод p[164] · 1373 ← см. B10
-         ├─ отвод p[160] · 1263 ← см. B10
-         └─ отвод p[154] · 3601 ← см. B10
-Ветвь B7 · p[131]
-├─ отвод p[123] · 131 ← ↩ B7
-└─ отвод p[126] · 19 ← B6 · p[128] · сумма
-   ├─ отвод p[113] · 41 ← B5 · p[118] · сумма
-   │  ├─ отвод p[113] · 41 ← ↩ B5
-   │  ├─ вход R
-   │  ├─ вход L
-   │  ├─ отвод p[85] · 1 ← B3 · p[97]
-   │  │  └─ отвод p[85] · 1 ← ↩ B3
-   │  └─ отвод p[102] · 1 ← B4 · p[108]
-   │     └─ отвод p[102] · 1 ← ↩ B4
-   ├─ вход R
-   ├─ вход L
-   ├─ отвод p[85] · 1 ← см. B3
-   └─ отвод p[102] · 1 ← см. B4
+Signal tree at factory settings · from outputs to sources
+Multi-tap delay. Each preset specifies the tap positions and read weights.
+Memory writes · A = 8, B = 10. Delays are in samples.
+Output L
+└─ frame −1 ← Z4
+   └─ tap p[61] · 1 ← A1 · p[68] · sum
+      ├─ tap p[7] · 1923 ← A8 · p[147] · sum
+      │  ├─ tap p[138] · 581 ← ↩ A8
+      │  ├─ tap p[125] · 503 ← A7 · p[133] · sum
+      │  │  ├─ tap p[125] · 503 ← ↩ A7
+      │  │  ├─ tap p[115] · 188 ← A6 · p[120] · sum
+      │  │  │  ├─ tap p[115] · 188 ← ↩ A6
+      │  │  │  ├─ tap p[104] · 59 ← see A5
+      │  │  │  ├─ input R
+      │  │  │  ├─ input L
+      │  │  │  ├─ tap p[80] · 1 ← see A3
+      │  │  │  └─ tap p[92] · 1 ← see A4
+      │  │  ├─ tap p[104] · 59 ← A5 · p[110] · sum
+      │  │  │  ├─ tap p[104] · 59 ← ↩ A5
+      │  │  │  ├─ input R
+      │  │  │  ├─ input L
+      │  │  │  ├─ tap p[80] · 1 ← see A3
+      │  │  │  └─ tap p[92] · 1 ← see A4
+      │  │  ├─ input R
+      │  │  ├─ input L
+      │  │  ├─ tap p[80] · 1 ← A3 · p[86]
+      │  │  │  └─ tap p[80] · 1 ← ↩ A3
+      │  │  └─ tap p[92] · 1 ← A4 · p[99]
+      │  │     └─ tap p[92] · 1 ← ↩ A4
+      │  ├─ tap p[115] · 188 ← see A6
+      │  ├─ tap p[104] · 59 ← see A5
+      │  ├─ input R
+      │  ├─ input L
+      │  ├─ tap p[80] · 1 ← see A3
+      │  └─ tap p[92] · 1 ← see A4
+      ├─ tap p[3] · 1823 ← see A8
+      ├─ frame −1 ← Z1
+      │  └─ tap p[170] · 1702 ← see A8
+      └─ frame −1 ← Z0 · sum
+         ├─ tap p[166] · 4093 ← see A8
+         ├─ tap p[162] · 1484 ← see A8
+         ├─ tap p[156] · 1374 ← see A8
+         ├─ tap p[152] · 1303 ← see A8
+         └─ tap p[144] · 1155 ← see A8
+Output R
+└─ frame −1 ← Z5
+   └─ tap p[60] · 1 ← B1 · p[72] · sum
+      ├─ tap p[13] · 1957 ← B10 · p[157] · sum
+      │  ├─ tap p[150] · 580 ← ↩ B10
+      │  ├─ tap p[136] · 357 ← B9 · p[145] · sum
+      │  │  ├─ tap p[136] · 357 ← ↩ B9
+      │  │  └─ tap p[139] · 58 ← B8 · p[141] · sum
+      │  │     ├─ tap p[123] · 131 ← see B7
+      │  │     └─ tap p[126] · 19 ← see B6
+      │  └─ tap p[139] · 58 ← see B8
+      ├─ tap p[9] · 1812 ← see B10
+      ├─ tap p[5] · 1702 ← see B10
+      ├─ tap p[1] · 4092 ← see B10
+      ├─ frame −1 ← Z3
+      │  └─ tap p[168] · 1483 ← see B10
+      └─ frame −1 ← Z2 · sum
+         ├─ tap p[164] · 1373 ← see B10
+         ├─ tap p[160] · 1263 ← see B10
+         └─ tap p[154] · 3601 ← see B10
+Branch B7 · p[131]
+├─ tap p[123] · 131 ← ↩ B7
+└─ tap p[126] · 19 ← B6 · p[128] · sum
+   ├─ tap p[113] · 41 ← B5 · p[118] · sum
+   │  ├─ tap p[113] · 41 ← ↩ B5
+   │  ├─ input R
+   │  ├─ input L
+   │  ├─ tap p[85] · 1 ← B3 · p[97]
+   │  │  └─ tap p[85] · 1 ← ↩ B3
+   │  └─ tap p[102] · 1 ← B4 · p[108]
+   │     └─ tap p[102] · 1 ← ↩ B4
+   ├─ input R
+   ├─ input L
+   ├─ tap p[85] · 1 ← see B3
+   └─ tap p[102] · 1 ← see B4
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 // Initial rotating pairs in Q8. Each tap specifies its signed gain,
@@ -164,7 +164,7 @@ static constexpr Options options=[] {
     return opts;
 }();
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(5,0,48,44,"SPN SPIN RATE"), Controller, Normal, {}},
     {dial(2,0,255,170,"SLP SLOPE"), Controller, Normal, {}},
@@ -205,7 +205,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::layout480L_multitap, {}, {
     {16, -47}, {151, 63},
 });

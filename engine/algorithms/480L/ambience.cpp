@@ -1,8 +1,8 @@
 // 480L/ambience
-// Пространственные отражения. Граф объединяет чтение задержек в двух банках памяти и стереосуммирование.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Ambience. The graph reads delays from two memory banks and sums them in stereo.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-121.hpp, 480-122.hpp, 480-123.hpp, 480-124.hpp, 480-125.hpp
 //   480-126.hpp, 480-127.hpp, 480-128.hpp, 480-129.hpp, 480-130.hpp
 //   480-134.hpp, 480-136.hpp, 480-137.hpp

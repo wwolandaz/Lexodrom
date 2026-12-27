@@ -1,8 +1,8 @@
 // 480L/echo
-// Эхо. Два независимых банка кольцевых задержек с регулируемыми весами.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Echo. Two independent banks of circular delay lines with adjustable weights.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-197.hpp, 480-198.hpp
 #include "graph.hpp"
 namespace rg {

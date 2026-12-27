@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-59 · 6.9 SOFT ROLLER
-// Один пресет. Общая арифметика в algorithms/480L/four_voice.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/four_voice.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,13 +9,13 @@ Stereo kernel_480L_four_voice(Dsp &,uint32_t,int,int);
 namespace p480_59 {
 
 static constexpr Patch dsp{kernel_480L_four_voice, "480L/four_voice", R"DSP(480L · 6.9 SOFT ROLLER
-48000 Гц · входов 2 · выходов 2 · 60 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 60 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-└─ Отдельный генератор модуляции не задан
+Modulation and controllers
+└─ No separate modulation generator
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0       0 … 106        0   DRY L CH DRY LVL DB     Graph · FourDelay
    1       0 … 106        0   DRY R CH DRY LVL DB     Graph · FourDelay
   18       0 … 63        38   ROL LDLY1 ROLLOF        Graph · FourDelay
@@ -38,43 +38,43 @@ static constexpr Patch dsp{kernel_480L_four_voice, "480L/four_voice", R"DSP(480L
   11       0 … 49         0   FIN R FINE DLY SMP      Graph · FourDelay
   20       0 … 150       50   MST DELAY MULT          Graph · FourDelay
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Четыре голоса задержки. Сигнал собирается из двух банков кольцевой памяти.
-Память · записей A = 4, B = 4. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z1
-   └─ кадр −1 ← Z3
-      └─ отвод p[52] · 0 ← A4 · p[49] · сумма
-         ├─ отвод p[37] · 0 ← A3 · p[34] · сумма
-         │  ├─ отвод p[18] · 14428 ← A1 · p[11] · сумма
-         │  │  ├─ отвод p[2] · 1 ← см. B2
-         │  │  ├─ отвод p[5] · 1 ← ↩ A3
-         │  │  └─ вход L
-         │  └─ отвод p[23] · 1 ← ↩ A3
-         └─ отвод p[32] · 0 ← A2 · p[20]
-            └─ отвод p[13] · 14944 ← см. A1
-Выход R
-└─ кадр −1 ← Z2
-   └─ кадр −1 ← Z0
-      └─ отвод p[58] · 0 ← B4 · p[54] · сумма
-         ├─ отвод p[44] · 0 ← B3 · p[40] · сумма
-         │  ├─ отвод p[25] · 14428 ← B1 · p[15] · сумма
-         │  │  ├─ отвод p[0] · 1 ← см. A2
-         │  │  ├─ отвод p[8] · 1 ← ↩ B3
-         │  │  └─ вход R
-         │  └─ отвод p[30] · 1 ← ↩ B3
-         └─ отвод p[39] · 0 ← B2 · p[26]
-            └─ отвод p[19] · 14944 ← см. B1
+Signal tree at factory settings · from outputs to sources
+Four delay voices. Two banks of ring buffers supply the signal.
+Memory writes · A = 4, B = 4. Delays are in samples.
+Output L
+└─ frame −1 ← Z1
+   └─ frame −1 ← Z3
+      └─ tap p[52] · 0 ← A4 · p[49] · sum
+         ├─ tap p[37] · 0 ← A3 · p[34] · sum
+         │  ├─ tap p[18] · 14428 ← A1 · p[11] · sum
+         │  │  ├─ tap p[2] · 1 ← see B2
+         │  │  ├─ tap p[5] · 1 ← ↩ A3
+         │  │  └─ input L
+         │  └─ tap p[23] · 1 ← ↩ A3
+         └─ tap p[32] · 0 ← A2 · p[20]
+            └─ tap p[13] · 14944 ← see A1
+Output R
+└─ frame −1 ← Z2
+   └─ frame −1 ← Z0
+      └─ tap p[58] · 0 ← B4 · p[54] · sum
+         ├─ tap p[44] · 0 ← B3 · p[40] · sum
+         │  ├─ tap p[25] · 14428 ← B1 · p[15] · sum
+         │  │  ├─ tap p[0] · 1 ← see A2
+         │  │  ├─ tap p[8] · 1 ← ↩ B3
+         │  │  └─ input R
+         │  └─ tap p[30] · 1 ← ↩ B3
+         └─ tap p[39] · 0 ← B2 · p[26]
+            └─ tap p[19] · 14944 ← see B1
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Model movement={"480-59",nullptr,0,nullptr,0,nullptr,0,nullptr,0,0,{}};
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,0,106,0,"DRY L CH DRY LVL DB"), Graph, FourDelay, {}},
     {dial(1,0,106,0,"DRY R CH DRY LVL DB"), Graph, FourDelay, {}},

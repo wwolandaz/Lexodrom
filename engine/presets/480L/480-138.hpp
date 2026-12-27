@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-138 · 14.8 AIRHEAD
-// Один пресет. Общая арифметика в algorithms/480L/random_hall.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/random_hall.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_480L_random_hall(Dsp &,uint32_t,int,int);
 namespace p480_138 {
 
 static constexpr Patch dsp{kernel_480L_random_hall, "480L/random_hall", R"DSP(480L · 14.8 AIRHEAD
-48000 Гц · входов 2 · выходов 2 · 255 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 255 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-└─ Вращающиеся пары SPIN / WANDER
-Коды SPIN 37, WANDER 0, SIZE 1.
+Modulation and controllers
+└─ SPIN / WANDER rotating tap pairs
+Codes SPIN 37, WANDER 0, SIZE 1.
 
-Ключ   Диапазон      Старт    Обозначение на панели       Обработчик
+Key    Range         Default  Panel label             Handler
    2       0 … 64         0   RTM RT MID SEC              Graph · RandomRT480
    6       0 … 255        0   SHP SHAPE                   Graph · RandomShape480
    5       0 … 255        0   SPR SPREAD                  Graph · RandomSpread480
@@ -42,166 +42,166 @@ static constexpr Patch dsp{kernel_480L_random_hall, "480L/random_hall", R"DSP(48
   24       0 … 255        0   SHL OUTPUT SHELF            Graph · RandomShelf480
   23       0 … 254      160   LEV REVERB LEVEL NORM=160   Graph · RandomLevel480
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Random Hall. SPIN задаёт скорость смены весов, WANDER сдвигает затихшие отводы.
-Память · записей A = 18, B = 19. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z4
-   └─ отвод p[107] · 1 ← A5 · p[125] · сумма
-      ├─ отвод p[97] · 2 ← A9 · p[159] · сумма
-      │  ├─ отвод p[145] · 37 ← A8 · p[152] · сумма
-      │  │  ├─ отвод p[145] · 37 ← ↩ A8
-      │  │  ├─ отвод p[130] · 22 ← A7 · p[140] · сумма
-      │  │  │  ├─ отвод p[130] · 22 ← ↩ A7
-      │  │  │  └─ вход L
-      │  │  └─ вход L
-      │  ├─ отвод p[130] · 22 ← см. A7
-      │  └─ вход L
-      ├─ отвод p[93] · 223 ← A17 · p[241] · сумма
-      │  ├─ отвод p[219] · 35 ← A15 · p[227] · сумма
-      │  │  ├─ отвод p[203] · 105 ← A14 · p[215] · сумма
-      │  │  │  ├─ отвод p[203] · 105 ← ↩ A14
-      │  │  │  └─ отвод p[207] · 2 ← см. A16
-      │  │  └─ отвод p[207] · 2 ← A16 · p[231] · сумма
-      │  │     ├─ отвод p[219] · 35 ← ↩ A15
-      │  │     └─ отвод p[223] · 0 ← см. A13
-      │  └─ отвод p[223] · 0 ← A13 · p[211] · сумма
-      │     ├─ отвод p[200] · 1 ← см. A9
-      │     └─ отвод p[192] · 310 ← A3 · p[28] · сумма
-      │        ├─ отвод p[11] · 114 ← см. A2
-      │        ├─ кадр −1 ← см. Z0
-      │        └─ отвод p[4] · 1 ← см. A1
-      ├─ отвод p[45] · 89 ← B18 · p[237] · сумма
-      │  ├─ отвод p[214] · 45 ← B16 · p[221] · сумма
-      │  │  ├─ отвод p[198] · 167 ← B15 · p[208] · сумма
-      │  │  │  ├─ отвод p[198] · 167 ← ↩ B15
-      │  │  │  └─ отвод p[201] · 2 ← см. B17
-      │  │  └─ отвод p[201] · 2 ← B17 · p[224] · сумма
-      │  │     ├─ отвод p[214] · 45 ← ↩ B16
-      │  │     └─ отвод p[217] · 0 ← см. B14
-      │  └─ отвод p[217] · 0 ← B14 · p[205] · сумма
-      │     ├─ отвод p[194] · 87 ← B7 · p[133] · сумма
-      │     │  ├─ отвод p[119] · 31 ← см. B6
-      │     │  └─ отвод p[120] · 1 ← см. B10
-      │     └─ отвод p[186] · 311 ← B3 · p[22] · сумма
-      │        ├─ отвод p[6] · 113 ← см. B2
-      │        ├─ кадр −1 ← см. Z2
-      │        └─ кадр −1 ← см. Z3
-      ├─ отвод p[41] · 120 ← см. B15
-      ├─ отвод p[39] · 279 ← см. B3
-      ├─ отвод p[35] · 100 ← см. B3
-      ├─ отвод p[33] · 38 ← B2 · p[15] · сумма
-      │  ├─ отвод p[6] · 113 ← ↩ B2
-      │  ├─ кадр −1 ← Z2
-      │  │  └─ отвод p[230] · 428 ← B13 · p[189] · сумма
-      │  │     ├─ отвод p[173] · 58 ← см. B12
-      │  │     ├─ отвод p[132] · 222 ← см. A17
-      │  │     └─ отвод p[166] · 1 ← см. B11
-      │  └─ кадр −1 ← Z3
-      │     └─ отвод p[254] · 0 ← B1 · p[8] · сумма
-      │        ├─ кадр −1 ← см. Z2
-      │        └─ кадр −1 ← ↩ Z3
-      ├─ отвод p[27] · 326 ← см. B13
-      ├─ отвод p[19] · 149 ← см. B13
-      ├─ отвод p[84] · 89 ← см. A17
-      ├─ отвод p[81] · 29 ← см. A14
-      ├─ отвод p[77] · 194 ← см. A3
-      ├─ отвод p[73] · 109 ← A2 · p[20] · сумма
-      │  ├─ отвод p[11] · 114 ← ↩ A2
-      │  ├─ кадр −1 ← Z0
-      │  │  └─ отвод p[239] · 361 ← A12 · p[195] · сумма
-      │  │     ├─ отвод p[178] · 64 ← см. A11
-      │  │     ├─ отвод p[147] · 211 ← см. B18
-      │  │     └─ отвод p[171] · 1 ← см. A10
-      │  └─ отвод p[4] · 1 ← A1 · p[13] · сумма
-      │     ├─ кадр −1 ← см. Z0
-      │     └─ отвод p[4] · 1 ← ↩ A1
-      ├─ отвод p[71] · 309 ← см. A12
-      ├─ отвод p[67] · 165 ← см. A12
-      ├─ отвод p[61] · 14 ← см. A12
-      └─ отвод p[103] · 1 ← A4 · p[113] · сумма
-         ├─ отвод p[97] · 2 ← см. A9
-         ├─ отвод p[93] · 223 ← см. A17
-         ├─ отвод p[45] · 89 ← см. B18
-         ├─ отвод p[41] · 120 ← см. B15
-         ├─ отвод p[39] · 279 ← см. B3
-         ├─ отвод p[35] · 100 ← см. B3
-         ├─ отвод p[33] · 38 ← см. B2
-         ├─ отвод p[27] · 326 ← см. B13
-         ├─ отвод p[19] · 149 ← см. B13
-         ├─ отвод p[84] · 89 ← см. A17
-         ├─ отвод p[81] · 29 ← см. A14
-         ├─ отвод p[77] · 194 ← см. A3
-         ├─ отвод p[73] · 109 ← см. A2
-         ├─ отвод p[71] · 309 ← см. A12
-         ├─ отвод p[67] · 165 ← см. A12
-         ├─ отвод p[61] · 14 ← см. A12
-         └─ отвод p[103] · 1 ← ↩ A4
-Выход R
-└─ кадр −1 ← Z5
-   └─ отвод p[116] · 1 ← B5 · p[123] · сумма
-      ├─ отвод p[95] · 2 ← см. B7
-      ├─ отвод p[88] · 163 ← см. B18
-      ├─ отвод p[55] · 178 ← см. A17
-      ├─ отвод p[53] · 29 ← см. A15
-      ├─ отвод p[49] · 302 ← см. A3
-      ├─ отвод p[43] · 72 ← см. A3
-      ├─ отвод p[37] · 32 ← см. A2
-      ├─ отвод p[31] · 237 ← см. A12
-      ├─ отвод p[25] · 105 ← см. A12
-      ├─ отвод p[79] · 1 ← см. B18
-      ├─ отвод p[75] · 37 ← см. B15
-      ├─ отвод p[69] · 194 ← см. B3
-      ├─ отвод p[65] · 14 ← см. B3
-      ├─ отвод p[63] · 415 ← см. B13
-      ├─ отвод p[57] · 226 ← см. B13
-      ├─ отвод p[51] · 45 ← см. B13
-      └─ отвод p[99] · 1 ← B4 · p[109] · сумма
-         ├─ отвод p[95] · 2 ← см. B7
-         ├─ отвод p[88] · 163 ← см. B18
-         ├─ отвод p[55] · 178 ← см. A17
-         ├─ отвод p[53] · 29 ← см. A15
-         ├─ отвод p[49] · 302 ← см. A3
-         ├─ отвод p[43] · 72 ← см. A3
-         ├─ отвод p[37] · 32 ← см. A2
-         ├─ отвод p[31] · 237 ← см. A12
-         ├─ отвод p[25] · 105 ← см. A12
-         ├─ отвод p[79] · 1 ← см. B18
-         ├─ отвод p[75] · 37 ← см. B15
-         ├─ отвод p[69] · 194 ← см. B3
-         ├─ отвод p[65] · 14 ← см. B3
-         ├─ отвод p[63] · 415 ← см. B13
-         ├─ отвод p[57] · 226 ← см. B13
-         ├─ отвод p[51] · 45 ← см. B13
-         └─ отвод p[99] · 1 ← ↩ B4
-Ветвь B6 · p[127]
-├─ отвод p[119] · 31 ← ↩ B6
-└─ отвод p[120] · 1 ← B10 · p[154] · сумма
-   ├─ отвод p[139] · 19 ← B9 · p[148] · сумма
-   │  ├─ отвод p[139] · 19 ← ↩ B9
-   │  └─ вход R
-   └─ вход R
-Ветвь B12 · p[182]
-├─ отвод p[173] · 58 ← ↩ B12
-├─ отвод p[132] · 222 ← см. A17
-└─ отвод p[166] · 1 ← B11 · p[175] · сумма
-   ├─ отвод p[132] · 222 ← см. A17
-   └─ отвод p[166] · 1 ← ↩ B11
-Ветвь A11 · p[187]
-├─ отвод p[178] · 64 ← ↩ A11
-├─ отвод p[147] · 211 ← см. B18
-└─ отвод p[171] · 1 ← A10 · p[180] · сумма
-   ├─ отвод p[147] · 211 ← см. B18
-   └─ отвод p[171] · 1 ← ↩ A10
+Signal tree at factory settings · from outputs to sources
+Random Hall. SPIN sets the rate of weight changes. WANDER moves taps while they are silent.
+Memory writes · A = 18, B = 19. Delays are in samples.
+Output L
+└─ frame −1 ← Z4
+   └─ tap p[107] · 1 ← A5 · p[125] · sum
+      ├─ tap p[97] · 2 ← A9 · p[159] · sum
+      │  ├─ tap p[145] · 37 ← A8 · p[152] · sum
+      │  │  ├─ tap p[145] · 37 ← ↩ A8
+      │  │  ├─ tap p[130] · 22 ← A7 · p[140] · sum
+      │  │  │  ├─ tap p[130] · 22 ← ↩ A7
+      │  │  │  └─ input L
+      │  │  └─ input L
+      │  ├─ tap p[130] · 22 ← see A7
+      │  └─ input L
+      ├─ tap p[93] · 223 ← A17 · p[241] · sum
+      │  ├─ tap p[219] · 35 ← A15 · p[227] · sum
+      │  │  ├─ tap p[203] · 105 ← A14 · p[215] · sum
+      │  │  │  ├─ tap p[203] · 105 ← ↩ A14
+      │  │  │  └─ tap p[207] · 2 ← see A16
+      │  │  └─ tap p[207] · 2 ← A16 · p[231] · sum
+      │  │     ├─ tap p[219] · 35 ← ↩ A15
+      │  │     └─ tap p[223] · 0 ← see A13
+      │  └─ tap p[223] · 0 ← A13 · p[211] · sum
+      │     ├─ tap p[200] · 1 ← see A9
+      │     └─ tap p[192] · 310 ← A3 · p[28] · sum
+      │        ├─ tap p[11] · 114 ← see A2
+      │        ├─ frame −1 ← see Z0
+      │        └─ tap p[4] · 1 ← see A1
+      ├─ tap p[45] · 89 ← B18 · p[237] · sum
+      │  ├─ tap p[214] · 45 ← B16 · p[221] · sum
+      │  │  ├─ tap p[198] · 167 ← B15 · p[208] · sum
+      │  │  │  ├─ tap p[198] · 167 ← ↩ B15
+      │  │  │  └─ tap p[201] · 2 ← see B17
+      │  │  └─ tap p[201] · 2 ← B17 · p[224] · sum
+      │  │     ├─ tap p[214] · 45 ← ↩ B16
+      │  │     └─ tap p[217] · 0 ← see B14
+      │  └─ tap p[217] · 0 ← B14 · p[205] · sum
+      │     ├─ tap p[194] · 87 ← B7 · p[133] · sum
+      │     │  ├─ tap p[119] · 31 ← see B6
+      │     │  └─ tap p[120] · 1 ← see B10
+      │     └─ tap p[186] · 311 ← B3 · p[22] · sum
+      │        ├─ tap p[6] · 113 ← see B2
+      │        ├─ frame −1 ← see Z2
+      │        └─ frame −1 ← see Z3
+      ├─ tap p[41] · 120 ← see B15
+      ├─ tap p[39] · 279 ← see B3
+      ├─ tap p[35] · 100 ← see B3
+      ├─ tap p[33] · 38 ← B2 · p[15] · sum
+      │  ├─ tap p[6] · 113 ← ↩ B2
+      │  ├─ frame −1 ← Z2
+      │  │  └─ tap p[230] · 428 ← B13 · p[189] · sum
+      │  │     ├─ tap p[173] · 58 ← see B12
+      │  │     ├─ tap p[132] · 222 ← see A17
+      │  │     └─ tap p[166] · 1 ← see B11
+      │  └─ frame −1 ← Z3
+      │     └─ tap p[254] · 0 ← B1 · p[8] · sum
+      │        ├─ frame −1 ← see Z2
+      │        └─ frame −1 ← ↩ Z3
+      ├─ tap p[27] · 326 ← see B13
+      ├─ tap p[19] · 149 ← see B13
+      ├─ tap p[84] · 89 ← see A17
+      ├─ tap p[81] · 29 ← see A14
+      ├─ tap p[77] · 194 ← see A3
+      ├─ tap p[73] · 109 ← A2 · p[20] · sum
+      │  ├─ tap p[11] · 114 ← ↩ A2
+      │  ├─ frame −1 ← Z0
+      │  │  └─ tap p[239] · 361 ← A12 · p[195] · sum
+      │  │     ├─ tap p[178] · 64 ← see A11
+      │  │     ├─ tap p[147] · 211 ← see B18
+      │  │     └─ tap p[171] · 1 ← see A10
+      │  └─ tap p[4] · 1 ← A1 · p[13] · sum
+      │     ├─ frame −1 ← see Z0
+      │     └─ tap p[4] · 1 ← ↩ A1
+      ├─ tap p[71] · 309 ← see A12
+      ├─ tap p[67] · 165 ← see A12
+      ├─ tap p[61] · 14 ← see A12
+      └─ tap p[103] · 1 ← A4 · p[113] · sum
+         ├─ tap p[97] · 2 ← see A9
+         ├─ tap p[93] · 223 ← see A17
+         ├─ tap p[45] · 89 ← see B18
+         ├─ tap p[41] · 120 ← see B15
+         ├─ tap p[39] · 279 ← see B3
+         ├─ tap p[35] · 100 ← see B3
+         ├─ tap p[33] · 38 ← see B2
+         ├─ tap p[27] · 326 ← see B13
+         ├─ tap p[19] · 149 ← see B13
+         ├─ tap p[84] · 89 ← see A17
+         ├─ tap p[81] · 29 ← see A14
+         ├─ tap p[77] · 194 ← see A3
+         ├─ tap p[73] · 109 ← see A2
+         ├─ tap p[71] · 309 ← see A12
+         ├─ tap p[67] · 165 ← see A12
+         ├─ tap p[61] · 14 ← see A12
+         └─ tap p[103] · 1 ← ↩ A4
+Output R
+└─ frame −1 ← Z5
+   └─ tap p[116] · 1 ← B5 · p[123] · sum
+      ├─ tap p[95] · 2 ← see B7
+      ├─ tap p[88] · 163 ← see B18
+      ├─ tap p[55] · 178 ← see A17
+      ├─ tap p[53] · 29 ← see A15
+      ├─ tap p[49] · 302 ← see A3
+      ├─ tap p[43] · 72 ← see A3
+      ├─ tap p[37] · 32 ← see A2
+      ├─ tap p[31] · 237 ← see A12
+      ├─ tap p[25] · 105 ← see A12
+      ├─ tap p[79] · 1 ← see B18
+      ├─ tap p[75] · 37 ← see B15
+      ├─ tap p[69] · 194 ← see B3
+      ├─ tap p[65] · 14 ← see B3
+      ├─ tap p[63] · 415 ← see B13
+      ├─ tap p[57] · 226 ← see B13
+      ├─ tap p[51] · 45 ← see B13
+      └─ tap p[99] · 1 ← B4 · p[109] · sum
+         ├─ tap p[95] · 2 ← see B7
+         ├─ tap p[88] · 163 ← see B18
+         ├─ tap p[55] · 178 ← see A17
+         ├─ tap p[53] · 29 ← see A15
+         ├─ tap p[49] · 302 ← see A3
+         ├─ tap p[43] · 72 ← see A3
+         ├─ tap p[37] · 32 ← see A2
+         ├─ tap p[31] · 237 ← see A12
+         ├─ tap p[25] · 105 ← see A12
+         ├─ tap p[79] · 1 ← see B18
+         ├─ tap p[75] · 37 ← see B15
+         ├─ tap p[69] · 194 ← see B3
+         ├─ tap p[65] · 14 ← see B3
+         ├─ tap p[63] · 415 ← see B13
+         ├─ tap p[57] · 226 ← see B13
+         ├─ tap p[51] · 45 ← see B13
+         └─ tap p[99] · 1 ← ↩ B4
+Branch B6 · p[127]
+├─ tap p[119] · 31 ← ↩ B6
+└─ tap p[120] · 1 ← B10 · p[154] · sum
+   ├─ tap p[139] · 19 ← B9 · p[148] · sum
+   │  ├─ tap p[139] · 19 ← ↩ B9
+   │  └─ input R
+   └─ input R
+Branch B12 · p[182]
+├─ tap p[173] · 58 ← ↩ B12
+├─ tap p[132] · 222 ← see A17
+└─ tap p[166] · 1 ← B11 · p[175] · sum
+   ├─ tap p[132] · 222 ← see A17
+   └─ tap p[166] · 1 ← ↩ B11
+Branch A11 · p[187]
+├─ tap p[178] · 64 ← ↩ A11
+├─ tap p[147] · 211 ← see B18
+└─ tap p[171] · 1 ← A10 · p[180] · sum
+   ├─ tap p[147] · 211 ← see B18
+   └─ tap p[171] · 1 ← ↩ A10
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 // Initial rotating pairs in Q8. Each tap specifies its signed gain,
 // publication phase, delay edge and center at minimum wander.
-// Бюджет до старта аудио в тактах двух каналов. Порядок диапазонов
-// задан HallClock::duration. Позиции и усиления вычисляются в Spin480::recall.
+// Preroll budget in clock ticks for both channels.
+// HallClock::duration orders the ranges. Spin480::recall calculates positions and gains.
 static constexpr HallClock scanClock{
     {{2479766,2476513},{2479731,2476513},{2479742,2476513},{2479742,2476535},
      {2479753,2476500},{2479764,2476511},{2479725,2476507},
@@ -230,7 +230,7 @@ static constexpr Options options=[] {
     return opts;
 }();
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(2,0,64,0,"RTM RT MID SEC"), Graph, RandomRT480, {}},
     {dial(6,0,255,0,"SHP SHAPE"), Graph, RandomShape480, {}},

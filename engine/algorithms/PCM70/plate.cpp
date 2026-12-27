@@ -1,8 +1,8 @@
 // PCM70/plate
-// Пластина. Амплитуда входа управляет аттенюаторами обратной связи через детектор пиков.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Plate. An input peak detector controls feedback attenuation.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-50.hpp, 70-2-51.hpp, 70-2-52.hpp, 70-3-50.hpp, 70-3-51.hpp
 //   70-3-52.hpp
 #include "graph.hpp"

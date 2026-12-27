@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-42 · 5.2 SURFIN
-// Один пресет. Общая арифметика в algorithms/480L/multitap.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/multitap.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,16 +9,16 @@ Stereo kernel_480L_multitap(Dsp &,uint32_t,int,int);
 namespace p480_42 {
 
 static constexpr Patch dsp{kernel_480L_multitap, "480L/multitap", R"DSP(480L · 5.2 SURFIN
-48000 Гц · входов 2 · выходов 2 · 171 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 171 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-├─ NUMBER задаёт число пар на канал, SLOPE задаёт уровни пар
-├─ SIGNS задаёт полярность второго отвода каждой пары
-└─ Вращающиеся пары SPIN / WANDER
-Коды SPIN 44, WANDER 26.
+Modulation and controllers
+├─ NUMBER sets pairs per channel. SLOPE sets pair levels.
+├─ SIGNS sets the polarity of the second tap in each pair
+└─ SPIN / WANDER rotating tap pairs
+Codes SPIN 44, WANDER 26.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    5       0 … 48        44   SPN SPIN RATE           Controller
    2       0 … 255      247   SLP SLOPE               Controller
    3       0 … 255        0   LNG LENGTH MSEC         Graph
@@ -35,110 +35,110 @@ static constexpr Patch dsp{kernel_480L_multitap, "480L/multitap", R"DSP(480L · 
   13       0 … 63         0   HPR HIGH PASS R HZ      Graph · MultiFilter480
   14       0 … 1          0   SGN SIGNS 1=POS         Controller
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Многоотводная задержка. В каждом файле пресета заданы позиции и коэффициенты чтения.
-Память · записей A = 8, B = 10. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z4
-   └─ отвод p[61] · 1 ← A1 · p[68] · сумма
-      ├─ отвод p[55] · 1019 ← A8 · p[147] · сумма
-      │  ├─ отвод p[125] · 503 ← A7 · p[133] · сумма
-      │  │  ├─ отвод p[125] · 503 ← ↩ A7
-      │  │  ├─ отвод p[115] · 188 ← A6 · p[120] · сумма
-      │  │  │  ├─ отвод p[115] · 188 ← ↩ A6
-      │  │  │  ├─ отвод p[104] · 59 ← см. A5
-      │  │  │  ├─ вход R
-      │  │  │  ├─ вход L
-      │  │  │  ├─ отвод p[80] · 1 ← см. A3
-      │  │  │  └─ отвод p[92] · 1 ← см. A4
-      │  │  ├─ отвод p[104] · 59 ← A5 · p[110] · сумма
-      │  │  │  ├─ отвод p[104] · 59 ← ↩ A5
-      │  │  │  ├─ вход R
-      │  │  │  ├─ вход L
-      │  │  │  ├─ отвод p[80] · 1 ← см. A3
-      │  │  │  └─ отвод p[92] · 1 ← см. A4
-      │  │  ├─ вход R
-      │  │  ├─ вход L
-      │  │  ├─ отвод p[80] · 1 ← A3 · p[86]
-      │  │  │  └─ отвод p[80] · 1 ← ↩ A3
-      │  │  └─ отвод p[92] · 1 ← A4 · p[99]
-      │  │     └─ отвод p[92] · 1 ← ↩ A4
-      │  ├─ отвод p[115] · 188 ← см. A6
-      │  ├─ отвод p[104] · 59 ← см. A5
-      │  ├─ вход R
-      │  ├─ вход L
-      │  ├─ отвод p[80] · 1 ← см. A3
-      │  └─ отвод p[92] · 1 ← см. A4
-      ├─ отвод p[51] · 1080 ← см. A8
-      ├─ отвод p[47] · 1019 ← см. A8
-      ├─ отвод p[43] · 1019 ← см. A8
-      ├─ отвод p[39] · 1019 ← см. A8
-      ├─ отвод p[35] · 1019 ← см. A8
-      ├─ отвод p[31] · 1019 ← см. A8
-      ├─ отвод p[27] · 1019 ← см. A8
-      ├─ отвод p[23] · 102 ← см. A8
-      ├─ отвод p[19] · 102 ← см. A8
-      ├─ отвод p[15] · 102 ← см. A8
-      ├─ отвод p[11] · 102 ← см. A8
-      ├─ отвод p[7] · 102 ← см. A8
-      ├─ отвод p[3] · 102 ← см. A8
-      ├─ кадр −1 ← Z1
-      │  └─ отвод p[170] · 101 ← см. A8
-      └─ кадр −1 ← Z0 · сумма
-         ├─ отвод p[166] · 101 ← см. A8
-         ├─ отвод p[162] · 101 ← см. A8
-         ├─ отвод p[156] · 101 ← см. A8
-         ├─ отвод p[152] · 101 ← см. A8
-         └─ отвод p[144] · 101 ← см. A8
-Выход R
-└─ кадр −1 ← Z5
-   └─ отвод p[60] · 1 ← B1 · p[72] · сумма
-      ├─ отвод p[63] · 1018 ← B10 · p[157] · сумма
-      │  ├─ отвод p[136] · 357 ← B9 · p[145] · сумма
-      │  │  ├─ отвод p[136] · 357 ← ↩ B9
-      │  │  └─ отвод p[139] · 58 ← B8 · p[141] · сумма
-      │  │     ├─ отвод p[123] · 131 ← см. B7
-      │  │     └─ отвод p[126] · 19 ← см. B6
-      │  └─ отвод p[139] · 58 ← см. B8
-      ├─ отвод p[57] · 1079 ← см. B10
-      ├─ отвод p[53] · 1018 ← см. B10
-      ├─ отвод p[49] · 1018 ← см. B10
-      ├─ отвод p[45] · 1018 ← см. B10
-      ├─ отвод p[41] · 1018 ← см. B10
-      ├─ отвод p[37] · 1018 ← см. B10
-      ├─ отвод p[33] · 1018 ← см. B10
-      ├─ отвод p[29] · 101 ← см. B10
-      ├─ отвод p[25] · 101 ← см. B10
-      ├─ отвод p[21] · 101 ← см. B10
-      ├─ отвод p[17] · 101 ← см. B10
-      ├─ отвод p[13] · 101 ← см. B10
-      ├─ отвод p[9] · 101 ← см. B10
-      ├─ отвод p[5] · 101 ← см. B10
-      ├─ отвод p[1] · 101 ← см. B10
-      ├─ кадр −1 ← Z3
-      │  └─ отвод p[168] · 100 ← см. B10
-      └─ кадр −1 ← Z2 · сумма
-         ├─ отвод p[164] · 100 ← см. B10
-         ├─ отвод p[160] · 100 ← см. B10
-         └─ отвод p[154] · 100 ← см. B10
-Ветвь B7 · p[131]
-├─ отвод p[123] · 131 ← ↩ B7
-└─ отвод p[126] · 19 ← B6 · p[128] · сумма
-   ├─ отвод p[113] · 41 ← B5 · p[118] · сумма
-   │  ├─ отвод p[113] · 41 ← ↩ B5
-   │  ├─ вход R
-   │  ├─ вход L
-   │  ├─ отвод p[85] · 1 ← B3 · p[97]
-   │  │  └─ отвод p[85] · 1 ← ↩ B3
-   │  └─ отвод p[102] · 1 ← B4 · p[108]
-   │     └─ отвод p[102] · 1 ← ↩ B4
-   ├─ вход R
-   ├─ вход L
-   ├─ отвод p[85] · 1 ← см. B3
-   └─ отвод p[102] · 1 ← см. B4
+Signal tree at factory settings · from outputs to sources
+Multi-tap delay. Each preset specifies the tap positions and read weights.
+Memory writes · A = 8, B = 10. Delays are in samples.
+Output L
+└─ frame −1 ← Z4
+   └─ tap p[61] · 1 ← A1 · p[68] · sum
+      ├─ tap p[55] · 1019 ← A8 · p[147] · sum
+      │  ├─ tap p[125] · 503 ← A7 · p[133] · sum
+      │  │  ├─ tap p[125] · 503 ← ↩ A7
+      │  │  ├─ tap p[115] · 188 ← A6 · p[120] · sum
+      │  │  │  ├─ tap p[115] · 188 ← ↩ A6
+      │  │  │  ├─ tap p[104] · 59 ← see A5
+      │  │  │  ├─ input R
+      │  │  │  ├─ input L
+      │  │  │  ├─ tap p[80] · 1 ← see A3
+      │  │  │  └─ tap p[92] · 1 ← see A4
+      │  │  ├─ tap p[104] · 59 ← A5 · p[110] · sum
+      │  │  │  ├─ tap p[104] · 59 ← ↩ A5
+      │  │  │  ├─ input R
+      │  │  │  ├─ input L
+      │  │  │  ├─ tap p[80] · 1 ← see A3
+      │  │  │  └─ tap p[92] · 1 ← see A4
+      │  │  ├─ input R
+      │  │  ├─ input L
+      │  │  ├─ tap p[80] · 1 ← A3 · p[86]
+      │  │  │  └─ tap p[80] · 1 ← ↩ A3
+      │  │  └─ tap p[92] · 1 ← A4 · p[99]
+      │  │     └─ tap p[92] · 1 ← ↩ A4
+      │  ├─ tap p[115] · 188 ← see A6
+      │  ├─ tap p[104] · 59 ← see A5
+      │  ├─ input R
+      │  ├─ input L
+      │  ├─ tap p[80] · 1 ← see A3
+      │  └─ tap p[92] · 1 ← see A4
+      ├─ tap p[51] · 1080 ← see A8
+      ├─ tap p[47] · 1019 ← see A8
+      ├─ tap p[43] · 1019 ← see A8
+      ├─ tap p[39] · 1019 ← see A8
+      ├─ tap p[35] · 1019 ← see A8
+      ├─ tap p[31] · 1019 ← see A8
+      ├─ tap p[27] · 1019 ← see A8
+      ├─ tap p[23] · 102 ← see A8
+      ├─ tap p[19] · 102 ← see A8
+      ├─ tap p[15] · 102 ← see A8
+      ├─ tap p[11] · 102 ← see A8
+      ├─ tap p[7] · 102 ← see A8
+      ├─ tap p[3] · 102 ← see A8
+      ├─ frame −1 ← Z1
+      │  └─ tap p[170] · 101 ← see A8
+      └─ frame −1 ← Z0 · sum
+         ├─ tap p[166] · 101 ← see A8
+         ├─ tap p[162] · 101 ← see A8
+         ├─ tap p[156] · 101 ← see A8
+         ├─ tap p[152] · 101 ← see A8
+         └─ tap p[144] · 101 ← see A8
+Output R
+└─ frame −1 ← Z5
+   └─ tap p[60] · 1 ← B1 · p[72] · sum
+      ├─ tap p[63] · 1018 ← B10 · p[157] · sum
+      │  ├─ tap p[136] · 357 ← B9 · p[145] · sum
+      │  │  ├─ tap p[136] · 357 ← ↩ B9
+      │  │  └─ tap p[139] · 58 ← B8 · p[141] · sum
+      │  │     ├─ tap p[123] · 131 ← see B7
+      │  │     └─ tap p[126] · 19 ← see B6
+      │  └─ tap p[139] · 58 ← see B8
+      ├─ tap p[57] · 1079 ← see B10
+      ├─ tap p[53] · 1018 ← see B10
+      ├─ tap p[49] · 1018 ← see B10
+      ├─ tap p[45] · 1018 ← see B10
+      ├─ tap p[41] · 1018 ← see B10
+      ├─ tap p[37] · 1018 ← see B10
+      ├─ tap p[33] · 1018 ← see B10
+      ├─ tap p[29] · 101 ← see B10
+      ├─ tap p[25] · 101 ← see B10
+      ├─ tap p[21] · 101 ← see B10
+      ├─ tap p[17] · 101 ← see B10
+      ├─ tap p[13] · 101 ← see B10
+      ├─ tap p[9] · 101 ← see B10
+      ├─ tap p[5] · 101 ← see B10
+      ├─ tap p[1] · 101 ← see B10
+      ├─ frame −1 ← Z3
+      │  └─ tap p[168] · 100 ← see B10
+      └─ frame −1 ← Z2 · sum
+         ├─ tap p[164] · 100 ← see B10
+         ├─ tap p[160] · 100 ← see B10
+         └─ tap p[154] · 100 ← see B10
+Branch B7 · p[131]
+├─ tap p[123] · 131 ← ↩ B7
+└─ tap p[126] · 19 ← B6 · p[128] · sum
+   ├─ tap p[113] · 41 ← B5 · p[118] · sum
+   │  ├─ tap p[113] · 41 ← ↩ B5
+   │  ├─ input R
+   │  ├─ input L
+   │  ├─ tap p[85] · 1 ← B3 · p[97]
+   │  │  └─ tap p[85] · 1 ← ↩ B3
+   │  └─ tap p[102] · 1 ← B4 · p[108]
+   │     └─ tap p[102] · 1 ← ↩ B4
+   ├─ input R
+   ├─ input L
+   ├─ tap p[85] · 1 ← see B3
+   └─ tap p[102] · 1 ← see B4
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 // Initial rotating pairs in Q8. Each tap specifies its signed gain,
@@ -183,7 +183,7 @@ static constexpr Model movement={"480-42",nullptr,0,nullptr,0,nullptr,0,nullptr,
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(5,0,48,44,"SPN SPIN RATE"), Controller, Normal, {}},
     {dial(2,0,255,247,"SLP SLOPE"), Controller, Normal, {}},
@@ -224,7 +224,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::layout480L_multitap, {}, {
     {4, 179}, {22, 52}, {34, -8}, {38, 36}, {42, -119}, {52, 86},
     {56, -160}, {62, 237}, {65, -87}, {163, -47},

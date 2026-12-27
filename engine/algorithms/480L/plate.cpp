@@ -1,8 +1,8 @@
 // 480L/plate
-// Пластины. Два банка задержек, коэффициенты затухания и смешение выходных каналов.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Plate reverbs. Two delay banks, decay coefficients and output channel mixing.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-181.hpp, 480-182.hpp, 480-183.hpp, 480-184.hpp, 480-185.hpp
 //   480-186.hpp, 480-187.hpp, 480-188.hpp, 480-189.hpp, 480-190.hpp
 #include "graph.hpp"

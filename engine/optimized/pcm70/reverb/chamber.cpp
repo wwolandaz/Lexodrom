@@ -1,8 +1,8 @@
 // PCM70/chamber
-// Камера. Коэффициенты обратной связи зависят от огибающей и настройки DECAY OPT.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Chamber. The envelope and DECAY OPT setting determine the feedback coefficients.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-40.hpp, 70-2-41.hpp, 70-2-42.hpp, 70-2-43.hpp, 70-2-44.hpp
 //   70-2-66.hpp, 70-3-40.hpp, 70-3-41.hpp, 70-3-42.hpp, 70-3-43.hpp
 //   70-3-44.hpp, 70-3-45.hpp, 70-3-46.hpp, 70-3-47.hpp, 70-3-60.hpp

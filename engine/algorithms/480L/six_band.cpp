@@ -1,8 +1,8 @@
 // 480L/six_band
-// Шесть частотных полос с собственными задержками и панорамой. Для DL1…DL6 шаг равен четырём адресам.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Six frequency bands with independent delay and pan settings. Each DL1…DL6 step spans four addresses.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-201.hpp, 480-202.hpp, 480-203.hpp, 480-204.hpp, 480-205.hpp
 //   480-206.hpp, 480-207.hpp, 480-208.hpp, 480-209.hpp, 480-210.hpp
 #include "graph.hpp"

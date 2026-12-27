@@ -1,6 +1,6 @@
 #pragma once
 // PCM70 · 70-2-64 · 2-64 MIDI SLAP BPM
-// Один пресет. Общая арифметика в algorithms/PCM70/six_voice.cpp.
+// Preset definition. Shared DSP code in algorithms/PCM70/six_voice.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_PCM70_six_voice(Dsp &,uint32_t,int,int);
 namespace p70_2_64 {
 
 static constexpr Patch dsp{kernel_PCM70_six_voice, "PCM70/six_voice", R"DSP(PCM70 · 2-64 MIDI SLAP BPM
-33854 Гц · входов 1 · выходов 2 · 1065 коэффициентов и адресов
-Моно → обработка → MIX с прямым сигналом → L/R
+33854 Hz · 1 input · 2 outputs · 1065 coefficients and addresses
+Mono → processing → MIX with dry signal → L/R
 
-Модуляция и контроллеры
-└─ Хорус → пары соседних отводов → перекрёстное затухание
-На старте движутся 2 из 6 головок хоруса. CHORUS включает остальные.
+Modulation and controllers
+└─ Chorus → adjacent tap pairs → crossfade
+At startup, 2 of the 6 chorus heads move. CHORUS activates the rest.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0     462 … 562      562   MIX 100 % WET           Graph · Wet
    1     461 … 563      553   FX ADJ + 2 DB           Graph · Trim
    2     448 … 575      448   SOFT KNOB   0           Controller
@@ -53,44 +53,44 @@ static constexpr Patch dsp{kernel_PCM70_six_voice, "PCM70/six_voice", R"DSP(PCM7
   45     462 … 562      562   V5 PAN 50 RT            Graph · SixPan70
   46     462 … 562      512   V6 PAN CENTER           Graph · SixPan70
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Хорус с двумя, четырьмя или шестью голосами. В каждом голосе два соседних отвода делят одну фазу.
-Память · записей A = 33, B = 0. Задержки указаны в отсчётах.
-Выход L
-├─ отвод p[432] · 1 ← A28 · p[900]
-│  └─ отвод p[876] · 1 ← A9 · p[257] · сумма
-│     ├─ отвод p[192] · 31 ← A3 · p[114]
-│     │  └─ отвод p[90] · 847 ← A2 · p[97] · сумма
-│     │     ├─ отвод p[58] · 1 ← ↩ A2
-│     │     └─ отвод p[14] · 1 ← A1 · p[22]
-│     │        └─ вход L
-│     └─ отвод p[199] · 32 ← см. A3
-├─ отвод p[457] · 1 ← A30 · p[934]
+Signal tree at factory settings · from outputs to sources
+Chorus with two, four or six voices. Each voice has two adjacent taps that share a phase.
+Memory writes · A = 33, B = 0. Delays are in samples.
+Output L
+├─ tap p[432] · 1 ← A28 · p[900]
+│  └─ tap p[876] · 1 ← A9 · p[257] · sum
+│     ├─ tap p[192] · 31 ← A3 · p[114]
+│     │  └─ tap p[90] · 847 ← A2 · p[97] · sum
+│     │     ├─ tap p[58] · 1 ← ↩ A2
+│     │     └─ tap p[14] · 1 ← A1 · p[22]
+│     │        └─ input L
+│     └─ tap p[199] · 32 ← see A3
+├─ tap p[457] · 1 ← A30 · p[934]
 │  └─ 0
-├─ отвод p[466] · 1 ← A31 · p[951]
-│  └─ отвод p[927] · 1 ← A12 · p[401]
-│     └─ отвод p[336] · 1 ← A6 · p[165]
-│        └─ отвод p[141] · 847 ← A21 · p[791] · сумма
-│           ├─ отвод p[742] · 1 ← ↩ A21
-│           └─ отвод p[699] · 0 ← см. A1
-└─ отвод p[484] · 1 ← A33 · p[985]
+├─ tap p[466] · 1 ← A31 · p[951]
+│  └─ tap p[927] · 1 ← A12 · p[401]
+│     └─ tap p[336] · 1 ← A6 · p[165]
+│        └─ tap p[141] · 847 ← A21 · p[791] · sum
+│           ├─ tap p[742] · 1 ← ↩ A21
+│           └─ tap p[699] · 0 ← see A1
+└─ tap p[484] · 1 ← A33 · p[985]
    └─ 0
-Выход R
-└─ кадр −1 ← Z7 · сумма
-   ├─ отвод p[995] · 1 ← A29 · p[917]
-   │  └─ отвод p[893] · 1 ← A10 · p[305] · сумма
-   │     ├─ отвод p[240] · 25 ← A4 · p[131]
-   │     │  └─ отвод p[107] · 847 ← см. A2
-   │     └─ отвод p[247] · 26 ← см. A4
-   ├─ отвод p[1003] · 1 ← см. A30
-   ├─ отвод p[1021] · 1 ← A32 · p[968]
-   │  └─ отвод p[944] · 1 ← A13 · p[439]
-   │     └─ отвод p[384] · 1 ← A7 · p[182]
-   │        └─ отвод p[158] · 847 ← см. A21
-   └─ отвод p[1030] · 1 ← см. A33
+Output R
+└─ frame −1 ← Z7 · sum
+   ├─ tap p[995] · 1 ← A29 · p[917]
+   │  └─ tap p[893] · 1 ← A10 · p[305] · sum
+   │     ├─ tap p[240] · 25 ← A4 · p[131]
+   │     │  └─ tap p[107] · 847 ← see A2
+   │     └─ tap p[247] · 26 ← see A4
+   ├─ tap p[1003] · 1 ← see A30
+   ├─ tap p[1021] · 1 ← A32 · p[968]
+   │  └─ tap p[944] · 1 ← A13 · p[439]
+   │     └─ tap p[384] · 1 ← A7 · p[182]
+   │        └─ tap p[158] · 847 ← see A21
+   └─ tap p[1030] · 1 ← see A33
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 // Tap indices, multiplier, two launch addresses, mix, signed step, first scan frame.
@@ -117,7 +117,7 @@ static constexpr Model movement={"70-2-64",nullptr,0,nullptr,0,nullptr,0,nullptr
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,462,562,562,"MIX 100 % WET"), Graph, Wet, {}},
     {dial(1,461,563,553,"FX ADJ + 2 DB"), Graph, Trim, {}},

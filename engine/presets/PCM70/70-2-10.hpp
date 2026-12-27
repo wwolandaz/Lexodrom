@@ -1,6 +1,6 @@
 #pragma once
 // PCM70 · 70-2-10 · 2-10 SINGLE DELAY
-// Один пресет. Общая арифметика в algorithms/PCM70/delay.cpp.
+// Preset definition. Shared DSP code in algorithms/PCM70/delay.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,13 +9,13 @@ Stereo kernel_PCM70_delay(Dsp &,uint32_t,int,int);
 namespace p70_2_10 {
 
 static constexpr Patch dsp{kernel_PCM70_delay, "PCM70/delay", R"DSP(PCM70 · 2-10 SINGLE DELAY
-33854 Гц · входов 1 · выходов 2 · 1057 коэффициентов и адресов
-Моно → обработка → MIX с прямым сигналом → L/R
+33854 Hz · 1 input · 2 outputs · 1057 coefficients and addresses
+Mono → processing → MIX with dry signal → L/R
 
-Модуляция и контроллеры
-└─ Отдельный генератор модуляции не задан
+Modulation and controllers
+└─ No separate modulation generator
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0     462 … 562      562   MIX 100 % WET           Graph · Wet
    1     461 … 563      551   FX ADJ + 0 DB           Graph · Trim
    2     448 … 575      448   SOFT KNOB   0           Controller
@@ -58,61 +58,61 @@ static constexpr Patch dsp{kernel_PCM70_delay, "PCM70/delay", R"DSP(PCM70 · 2-1
   55     462 … 562      512   V5 PAN CENTER           Graph · DelayPan70
   56     462 … 562      512   V6 PAN CENTER           Graph · DelayPan70
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Шесть голосов задержки с раздельной панорамой. Общий сдвиг уровня применяется до квантования каждого голоса.
-Память · записей A = 37, B = 0. Задержки указаны в отсчётах.
-Выход L
-├─ отвод p[470] · 0 ← A13 · p[317]
-│  └─ отвод p[245] · 1 ← A11 · p[268]
-│     └─ отвод p[166] · 1 ← A9 · p[229] · сумма
-│        ├─ отвод p[166] · 1 ← ↩ A9
-│        └─ отвод p[149] · 18146 ← A1 · p[64] · сумма
-│           ├─ вход L
-│           ├─ отвод p[14] · 2 ← ↩ A9
-│           └─ отвод p[31] · 2 ← A15 · p[390] · сумма
-│              ├─ отвод p[327] · 1 ← ↩ A15
-│              └─ отвод p[310] · 18146 ← ↩ A1
-├─ отвод p[487] · 0 ← A18 · p[477]
-│  └─ отвод p[406] · 3 ← A16 · p[422] · сумма
-│     ├─ отвод p[358] · 1 ← ↩ A16
-│     └─ отвод p[327] · 1 ← см. A15
-├─ отвод p[495] · 1 ← A24 · p[693]
-│  └─ отвод p[627] · 1 ← A22 · p[650]
-│     └─ отвод p[548] · 1 ← A20 · p[611]
-│        └─ отвод p[548] · 1 ← ↩ A20
-├─ отвод p[504] · 1 ← A29 · p[810]
-│  └─ отвод p[758] · 1 ← A27 · p[774]
-│     └─ отвод p[733] · 1 ← A26 · p[766] · сумма
-│        ├─ отвод p[709] · 1 ← A25 · p[741]
-│        │  └─ отвод p[709] · 1 ← ↩ A25
-│        └─ отвод p[733] · 1 ← ↩ A26
-├─ отвод p[513] · 1 ← A34 · p[927]
-│  └─ отвод p[875] · 1 ← A32 · p[891]
-│     └─ отвод p[850] · 1 ← A31 · p[883] · сумма
-│        ├─ отвод p[826] · 1 ← A30 · p[858]
-│        │  └─ отвод p[826] · 1 ← ↩ A30
-│        └─ отвод p[850] · 1 ← ↩ A31
-└─ отвод p[522] · 1 ← A37 · p[994]
-   └─ отвод p[943] · 1 ← A35 · p[958]
-      └─ отвод p[943] · 1 ← ↩ A35
-Выход R
-└─ кадр −1 ← Z8 · сумма
-   ├─ отвод p[976] · 0 ← см. A13
-   ├─ отвод p[1002] · 0 ← см. A18
-   ├─ отвод p[1011] · 0 ← см. A24
-   ├─ отвод p[1020] · 1 ← см. A29
-   ├─ отвод p[1029] · 1 ← см. A34
-   └─ отвод p[1038] · 1 ← см. A37
+Signal tree at factory settings · from outputs to sources
+Six delay voices with independent pan controls. The master level offset applies before quantization of each voice.
+Memory writes · A = 37, B = 0. Delays are in samples.
+Output L
+├─ tap p[470] · 0 ← A13 · p[317]
+│  └─ tap p[245] · 1 ← A11 · p[268]
+│     └─ tap p[166] · 1 ← A9 · p[229] · sum
+│        ├─ tap p[166] · 1 ← ↩ A9
+│        └─ tap p[149] · 18146 ← A1 · p[64] · sum
+│           ├─ input L
+│           ├─ tap p[14] · 2 ← ↩ A9
+│           └─ tap p[31] · 2 ← A15 · p[390] · sum
+│              ├─ tap p[327] · 1 ← ↩ A15
+│              └─ tap p[310] · 18146 ← ↩ A1
+├─ tap p[487] · 0 ← A18 · p[477]
+│  └─ tap p[406] · 3 ← A16 · p[422] · sum
+│     ├─ tap p[358] · 1 ← ↩ A16
+│     └─ tap p[327] · 1 ← see A15
+├─ tap p[495] · 1 ← A24 · p[693]
+│  └─ tap p[627] · 1 ← A22 · p[650]
+│     └─ tap p[548] · 1 ← A20 · p[611]
+│        └─ tap p[548] · 1 ← ↩ A20
+├─ tap p[504] · 1 ← A29 · p[810]
+│  └─ tap p[758] · 1 ← A27 · p[774]
+│     └─ tap p[733] · 1 ← A26 · p[766] · sum
+│        ├─ tap p[709] · 1 ← A25 · p[741]
+│        │  └─ tap p[709] · 1 ← ↩ A25
+│        └─ tap p[733] · 1 ← ↩ A26
+├─ tap p[513] · 1 ← A34 · p[927]
+│  └─ tap p[875] · 1 ← A32 · p[891]
+│     └─ tap p[850] · 1 ← A31 · p[883] · sum
+│        ├─ tap p[826] · 1 ← A30 · p[858]
+│        │  └─ tap p[826] · 1 ← ↩ A30
+│        └─ tap p[850] · 1 ← ↩ A31
+└─ tap p[522] · 1 ← A37 · p[994]
+   └─ tap p[943] · 1 ← A35 · p[958]
+      └─ tap p[943] · 1 ← ↩ A35
+Output R
+└─ frame −1 ← Z8 · sum
+   ├─ tap p[976] · 0 ← see A13
+   ├─ tap p[1002] · 0 ← see A18
+   ├─ tap p[1011] · 0 ← see A24
+   ├─ tap p[1020] · 1 ← see A29
+   ├─ tap p[1029] · 1 ← see A34
+   └─ tap p[1038] · 1 ← see A37
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Model movement={"70-2-10",nullptr,0,nullptr,0,nullptr,0,nullptr,0,0,{}};
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,462,562,562,"MIX 100 % WET"), Graph, Wet, {}},
     {dial(1,461,563,551,"FX ADJ + 0 DB"), Graph, Trim, {}},

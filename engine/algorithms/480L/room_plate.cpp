@@ -1,8 +1,8 @@
 // 480L/room_plate
-// Комнаты и пластины с общим графом. Регуляторы SIZE и RT MID задают длительность спада в модели DCO.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Rooms and plates share this graph. SIZE and RT MID set the decay time in the DCO model.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-11.hpp, 480-12.hpp, 480-13.hpp, 480-16.hpp, 480-17.hpp
 //   480-18.hpp, 480-22.hpp, 480-27.hpp, 480-28.hpp, 480-29.hpp
 //   480-30.hpp, 480-31.hpp, 480-32.hpp, 480-33.hpp, 480-34.hpp

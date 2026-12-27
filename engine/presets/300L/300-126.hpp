@@ -1,6 +1,6 @@
 #pragma once
 // 300L · 300-126 · 13.7 CC:DLY>REV
-// Один пресет. Общая арифметика в algorithms/300L/studio2_5_6.cpp.
+// Preset definition. Shared DSP code in algorithms/300L/studio2_5_6.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,15 +9,15 @@ Stereo kernel_300L_studio2_5_6(Dsp &,uint32_t,int,int);
 namespace p300_126 {
 
 static constexpr Patch dsp{kernel_300L_studio2_5_6, "300L/studio2_5_6", R"DSP(300L · 13.7 CC:DLY>REV
-48000 Гц · входов 2 · выходов 2 · 318 коэффициентов и адресов
-Стерео → входной микшер → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 318 coefficients and addresses
+Stereo → input mixer → processing → L/R
 
-Модуляция и контроллеры
-└─ Пошаговое изменение отводов
-Развёрток · 1.
-Стартовых событий · 5.
+Modulation and controllers
+└─ Stepped tap updates
+Sweeps · 1.
+Startup events · 5.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0       0 … 959        0   FDL FLANGE DELAY        Graph · FlangeDelay
    1       0 … 959        0   FBD L BASE DELAY        Graph
    2       0 … 959        0   FBD R BASE DELAY        Graph
@@ -57,117 +57,117 @@ static constexpr Patch dsp{kernel_300L_studio2_5_6, "300L/studio2_5_6", R"DSP(30
   31       0 … 255      189   SPR SPREAD              Graph · PairRoomControl
   33       0 … 1          0   LINK SIZE LINK          Graph · PairRoomControl
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Последовательная схема CC. Задержка в первой секции.
-Память · записей A = 10, B = 18. Задержки указаны в отсчётах.
-Выход L
-├─ отвод p[266] · 546 ← B18 · p[189] · сумма
-│  ├─ отвод p[170] · 802 ← B17 · p[181] · сумма
-│  │  ├─ отвод p[170] · 802 ← ↩ B17
-│  │  └─ отвод p[166] · 1170 ← B16 · p[172] · сумма
-│  │     ├─ отвод p[147] · 424 ← B15 · p[161] · сумма
-│  │     │  ├─ отвод p[147] · 424 ← ↩ B15
-│  │     │  ├─ отвод p[145] · 1057 ← B3 · p[44] · сумма
-│  │     │  │  ├─ отвод p[21] · 139 ← см. B2
-│  │     │  │  ├─ отвод p[8] · 84 ← см. B1
-│  │     │  │  ├─ кадр −1 ← см. Z9
-│  │     │  │  └─ кадр −1 ← см. Z8
-│  │     │  └─ отвод p[141] · 1603 ← B13 · p[150] · сумма
-│  │     │     ├─ отвод p[125] · 505 ← см. B12
-│  │     │     ├─ отвод p[113] · 830 ← см. B10
-│  │     │     └─ отвод p[105] · 1 ← см. B11
-│  │     ├─ отвод p[145] · 1057 ← см. B3
-│  │     └─ отвод p[141] · 1603 ← см. B13
-│  └─ отвод p[166] · 1170 ← см. B16
-├─ отвод p[263] · 611 ← см. B17
-├─ отвод p[260] · 851 ← см. B16
-├─ отвод p[257] · 277 ← см. B15
-├─ отвод p[254] · 740 ← см. B13
-├─ отвод p[251] · 39 ← см. B13
-├─ отвод p[248] · 722 ← B10 · p[116] · сумма
-│  ├─ отвод p[95] · 535 ← B9 · p[107] · сумма
-│  │  ├─ отвод p[95] · 535 ← ↩ B9
-│  │  ├─ отвод p[91] · 1671 ← см. B3
-│  │  └─ отвод p[89] · 1166 ← B8 · p[97] · сумма
-│  │     ├─ отвод p[75] · 427 ← B7 · p[83] · сумма
-│  │     │  ├─ отвод p[75] · 427 ← ↩ B7
-│  │     │  ├─ отвод p[50] · 1 ← B6 · p[70] · сумма
-│  │     │  │  ├─ отвод p[50] · 1 ← ↩ B6
-│  │     │  │  └─ отвод p[58] · 1352 ← см. B5
-│  │     │  └─ отвод p[58] · 1352 ← B5 · p[61] · сумма
-│  │     │     ├─ отвод p[42] · 242 ← см. B4
-│  │     │     ├─ отвод p[38] · 791 ← см. B18
-│  │     │     └─ отвод p[35] · 2171 ← см. B3
-│  │     ├─ отвод p[50] · 1 ← см. B6
-│  │     └─ отвод p[58] · 1352 ← см. B5
-│  ├─ отвод p[91] · 1671 ← см. B3
-│  └─ отвод p[89] · 1166 ← см. B8
-├─ отвод p[245] · 364 ← см. B9
-├─ отвод p[242] · 951 ← см. B8
-├─ отвод p[239] · 143 ← см. B8
-├─ отвод p[236] · 1175 ← см. B5
-└─ отвод p[231] · 363 ← см. B5
-Выход R
-├─ отвод p[228] · 88 ← см. B18
-├─ отвод p[225] · 393 ← см. B17
-├─ отвод p[222] · 540 ← см. B16
-├─ отвод p[219] · 43 ← см. B16
-├─ отвод p[216] · 1085 ← см. B13
-├─ отвод p[213] · 572 ← см. B13
-├─ отвод p[210] · 111 ← B12 · p[136] · сумма
-│  ├─ отвод p[125] · 505 ← ↩ B12
-│  ├─ отвод p[113] · 830 ← см. B10
-│  └─ отвод p[105] · 1 ← B11 · p[128] · сумма
-│     ├─ отвод p[113] · 830 ← см. B10
-│     └─ отвод p[105] · 1 ← ↩ B11
-├─ отвод p[206] · 183 ← см. B10
-├─ отвод p[203] · 115 ← см. B9
-├─ отвод p[197] · 503 ← см. B8
-├─ отвод p[194] · 1140 ← см. B5
-└─ отвод p[187] · 232 ← см. B5
-Ветвь B2 · p[27]
-├─ отвод p[21] · 139 ← ↩ B2
-├─ отвод p[8] · 84 ← B1 · p[15] · сумма
-│  ├─ отвод p[8] · 84 ← ↩ B1
-│  ├─ кадр −1 ← Z9
-│  │  └─ кадр −1 ← Z12
-│  │     └─ кадр −1 ← Z14 · сумма
-│  │        ├─ вход R
-│  │        └─ отвод p[180] · 2725 ← A9 · p[176] · сумма
-│  │           ├─ отвод p[154] · 0 ← см. A2
-│  │           └─ отвод p[140] · 74 ← см. A8
-│  └─ кадр −1 ← Z8
-│     └─ кадр −1 ← Z11
-│        └─ кадр −1 ← Z13 · сумма
-│           ├─ вход L
-│           └─ отвод p[196] · 2725 ← A6 · p[119] · сумма
-│              ├─ отвод p[96] · 0 ← см. A3
-│              └─ отвод p[82] · 74 ← см. A5
-├─ кадр −1 ← см. Z9
-└─ кадр −1 ← см. Z8
-Ветвь B4 · p[51]
-├─ отвод p[42] · 242 ← ↩ B4
-├─ отвод p[38] · 791 ← см. B18
-└─ отвод p[35] · 2171 ← см. B3
-Ветвь A2 · p[31]
-├─ отвод p[9] · 2 ← A1 · p[4]
-│  └─ кадр −1 ← Z4
-│     └─ вход R
-└─ отвод p[2] · 1 ← см. A1
-Ветвь A8 · p[157]
-└─ отвод p[124] · 45 ← A7 · p[132]
-   └─ отвод p[115] · 2533 ← см. A9
-Ветвь A3 · p[64]
-├─ отвод p[37] · 2 ← A10 · p[199]
-│  └─ кадр −1 ← Z10
-│     └─ вход L
-└─ отвод p[26] · 1 ← см. A10
-Ветвь A5 · p[101]
-└─ отвод p[69] · 45 ← A4 · p[78]
-   └─ отвод p[60] · 1781 ← см. A6
+Signal tree at factory settings · from outputs to sources
+Cascade (CC). The first stage applies delay.
+Memory writes · A = 10, B = 18. Delays are in samples.
+Output L
+├─ tap p[266] · 546 ← B18 · p[189] · sum
+│  ├─ tap p[170] · 802 ← B17 · p[181] · sum
+│  │  ├─ tap p[170] · 802 ← ↩ B17
+│  │  └─ tap p[166] · 1170 ← B16 · p[172] · sum
+│  │     ├─ tap p[147] · 424 ← B15 · p[161] · sum
+│  │     │  ├─ tap p[147] · 424 ← ↩ B15
+│  │     │  ├─ tap p[145] · 1057 ← B3 · p[44] · sum
+│  │     │  │  ├─ tap p[21] · 139 ← see B2
+│  │     │  │  ├─ tap p[8] · 84 ← see B1
+│  │     │  │  ├─ frame −1 ← see Z9
+│  │     │  │  └─ frame −1 ← see Z8
+│  │     │  └─ tap p[141] · 1603 ← B13 · p[150] · sum
+│  │     │     ├─ tap p[125] · 505 ← see B12
+│  │     │     ├─ tap p[113] · 830 ← see B10
+│  │     │     └─ tap p[105] · 1 ← see B11
+│  │     ├─ tap p[145] · 1057 ← see B3
+│  │     └─ tap p[141] · 1603 ← see B13
+│  └─ tap p[166] · 1170 ← see B16
+├─ tap p[263] · 611 ← see B17
+├─ tap p[260] · 851 ← see B16
+├─ tap p[257] · 277 ← see B15
+├─ tap p[254] · 740 ← see B13
+├─ tap p[251] · 39 ← see B13
+├─ tap p[248] · 722 ← B10 · p[116] · sum
+│  ├─ tap p[95] · 535 ← B9 · p[107] · sum
+│  │  ├─ tap p[95] · 535 ← ↩ B9
+│  │  ├─ tap p[91] · 1671 ← see B3
+│  │  └─ tap p[89] · 1166 ← B8 · p[97] · sum
+│  │     ├─ tap p[75] · 427 ← B7 · p[83] · sum
+│  │     │  ├─ tap p[75] · 427 ← ↩ B7
+│  │     │  ├─ tap p[50] · 1 ← B6 · p[70] · sum
+│  │     │  │  ├─ tap p[50] · 1 ← ↩ B6
+│  │     │  │  └─ tap p[58] · 1352 ← see B5
+│  │     │  └─ tap p[58] · 1352 ← B5 · p[61] · sum
+│  │     │     ├─ tap p[42] · 242 ← see B4
+│  │     │     ├─ tap p[38] · 791 ← see B18
+│  │     │     └─ tap p[35] · 2171 ← see B3
+│  │     ├─ tap p[50] · 1 ← see B6
+│  │     └─ tap p[58] · 1352 ← see B5
+│  ├─ tap p[91] · 1671 ← see B3
+│  └─ tap p[89] · 1166 ← see B8
+├─ tap p[245] · 364 ← see B9
+├─ tap p[242] · 951 ← see B8
+├─ tap p[239] · 143 ← see B8
+├─ tap p[236] · 1175 ← see B5
+└─ tap p[231] · 363 ← see B5
+Output R
+├─ tap p[228] · 88 ← see B18
+├─ tap p[225] · 393 ← see B17
+├─ tap p[222] · 540 ← see B16
+├─ tap p[219] · 43 ← see B16
+├─ tap p[216] · 1085 ← see B13
+├─ tap p[213] · 572 ← see B13
+├─ tap p[210] · 111 ← B12 · p[136] · sum
+│  ├─ tap p[125] · 505 ← ↩ B12
+│  ├─ tap p[113] · 830 ← see B10
+│  └─ tap p[105] · 1 ← B11 · p[128] · sum
+│     ├─ tap p[113] · 830 ← see B10
+│     └─ tap p[105] · 1 ← ↩ B11
+├─ tap p[206] · 183 ← see B10
+├─ tap p[203] · 115 ← see B9
+├─ tap p[197] · 503 ← see B8
+├─ tap p[194] · 1140 ← see B5
+└─ tap p[187] · 232 ← see B5
+Branch B2 · p[27]
+├─ tap p[21] · 139 ← ↩ B2
+├─ tap p[8] · 84 ← B1 · p[15] · sum
+│  ├─ tap p[8] · 84 ← ↩ B1
+│  ├─ frame −1 ← Z9
+│  │  └─ frame −1 ← Z12
+│  │     └─ frame −1 ← Z14 · sum
+│  │        ├─ input R
+│  │        └─ tap p[180] · 2725 ← A9 · p[176] · sum
+│  │           ├─ tap p[154] · 0 ← see A2
+│  │           └─ tap p[140] · 74 ← see A8
+│  └─ frame −1 ← Z8
+│     └─ frame −1 ← Z11
+│        └─ frame −1 ← Z13 · sum
+│           ├─ input L
+│           └─ tap p[196] · 2725 ← A6 · p[119] · sum
+│              ├─ tap p[96] · 0 ← see A3
+│              └─ tap p[82] · 74 ← see A5
+├─ frame −1 ← see Z9
+└─ frame −1 ← see Z8
+Branch B4 · p[51]
+├─ tap p[42] · 242 ← ↩ B4
+├─ tap p[38] · 791 ← see B18
+└─ tap p[35] · 2171 ← see B3
+Branch A2 · p[31]
+├─ tap p[9] · 2 ← A1 · p[4]
+│  └─ frame −1 ← Z4
+│     └─ input R
+└─ tap p[2] · 1 ← see A1
+Branch A8 · p[157]
+└─ tap p[124] · 45 ← A7 · p[132]
+   └─ tap p[115] · 2533 ← see A9
+Branch A3 · p[64]
+├─ tap p[37] · 2 ← A10 · p[199]
+│  └─ frame −1 ← Z10
+│     └─ input L
+└─ tap p[26] · 1 ← see A10
+Branch A5 · p[101]
+└─ tap p[69] · 45 ← A4 · p[78]
+   └─ tap p[60] · 1781 ← see A6
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Sweep sweep[]={
@@ -186,7 +186,7 @@ static constexpr Model movement={"300-126",nullptr,0,sweep,1,start,5,nullptr,0,0
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,0,959,0,"FDL FLANGE DELAY"), Graph, FlangeDelay, {
         {2, Tap, {}},{9, Tap, {}},{24, Tap, {}},{26, Tap, {}},{37, Tap, {}},{55, Tap, {}}
@@ -339,7 +339,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::layout300L_studio2_5_6, {}, {
     {2, 5001}, {9, 5002}, {24, -1}, {26, 5966}, {37, 5967}, {46, 72},
     {53, -144}, {55, -1}, {76, 72}, {85, -144}, {99, 72}, {109, -144},

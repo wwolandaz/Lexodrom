@@ -1,8 +1,8 @@
 // PCM70/six_voice
-// Хорус с двумя, четырьмя или шестью голосами. В каждом голосе два соседних отвода делят одну фазу.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Chorus with two, four or six voices. Each voice has two adjacent taps that share a phase.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-04.hpp, 70-2-05.hpp, 70-2-07.hpp, 70-2-08.hpp, 70-2-60.hpp
 //   70-2-64.hpp
 #include "graph.hpp"

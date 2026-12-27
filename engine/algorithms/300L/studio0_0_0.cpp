@@ -1,7 +1,7 @@
 // 300L/studio0_0_0
-// Одиночная схема. Реверберация залов и комнат.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Single machine. Hall and room reverbs.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-0.hpp, 300-1.hpp, 300-10.hpp, 300-11.hpp, 300-12.hpp
 //   300-13.hpp, 300-14.hpp, 300-15.hpp, 300-16.hpp, 300-17.hpp
 //   300-18.hpp, 300-19.hpp, 300-2.hpp, 300-20.hpp, 300-21.hpp

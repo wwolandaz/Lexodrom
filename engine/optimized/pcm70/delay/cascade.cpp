@@ -1,8 +1,8 @@
 // PCM70/cascade
-// Каскад задержек. Общий уровень и шесть локальных уровней задают веса отводов.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Cascaded delays. The master level and six individual levels set the tap weights.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-61.hpp
 #include "graph.hpp"
 namespace rg {

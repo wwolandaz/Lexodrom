@@ -1,7 +1,7 @@
 // 300L/studio0_2_2
-// Одиночная схема. Пластины.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Single machine. Plate reverbs.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-70.hpp, 300-71.hpp, 300-72.hpp, 300-73.hpp, 300-74.hpp
 //   300-75.hpp, 300-76.hpp, 300-77.hpp, 300-78.hpp, 300-79.hpp
 #include "graph.hpp"

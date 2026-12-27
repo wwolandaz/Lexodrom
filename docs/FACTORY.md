@@ -1,28 +1,28 @@
-# Как Lexodrom загружает пресет
+# Factory recall
 
-У всех 299 пресетов начальные значения собираются из настроек, общих констант графа и калибровок. При загрузке библиотеки [factory::recall](../engine/controllers/factory.hpp) один раз собирает рабочий вектор каждого пресета. Он остаётся доступным для копирования при смене программы. Рендерить тишину, запускать сканер панели или выделять память на каждом отсчёте для этого не нужно.
+When the library loads, [factory::recall](../engine/controllers/factory.hpp) builds the initial DSP state of each of the 299 presets once. Switching programs copies the prepared state. This avoids rendering silence, running the panel scanner or allocating memory per sample to initialize a program.
 
-## Как читать исходники
+## How a preset gets its starting values
 
-1. В [описании пресета](../engine/presets) находятся дерево сигнала, положения ручек, параметры модуляции и вызов factory::recall. Примеры — [480L Large+Stage](../engine/presets/480L/480-2.hpp) и [224X Concert Hall](../engine/presets/224X/224-01.hpp).
-2. [Panel::factoryValues](../engine/controllers/factory.cpp) применяет кривые и расчёты конкретного семейства. Установившееся значение при загрузке иногда отличается от первого шага движения ручки. Например, Inverse у PCM70 выставляет пределы обратной связи по MD SLOPE. Последующее движение DEFINITION использует LO SLOPE.
-3. [Общие начальные значения](../engine/controllers/factory_defaults.hpp) заполняют позиции, одинаковые у проверенных программ семейства или режима. Для остальных исключений в конце пресета явно указаны индекс и значение. Они имеют приоритет над расчётом. Встречаются адреса задержек, веса, начальные фазы и уровни.
-4. Постоянные операнды берутся из тех же [раскладок](../tools/layouts), которые нужны быстрым графам. [Генератор](../tools/generate.py) выпускает и быстрые графы, и [общие массивы](../engine/optimized/factory_layouts.inc). У 224X константы уже входят в арифметику графа. Отсутствующее значение или недопустимый индекс означают ошибку встроенного банка и останавливают инициализацию.
+1. Each [preset file](../engine/presets) describes the signal tree, default controls and modulation settings. The call to `factory::recall` near the end connects these to the algorithm. See [480L Large+Stage](../engine/presets/480L/480-2.hpp) and [224X Concert Hall](../engine/presets/224X/224-01.hpp).
+2. [Panel::factoryValues](../engine/controllers/factory.cpp) evaluates control curves and family-specific formulas. Loading a preset can produce different initial values from moving a fader. On PCM70 Inverse, for example, recall sets the feedback limits using MD SLOPE. A subsequent DEFINITION adjustment uses LO SLOPE.
+3. [Shared defaults](../engine/controllers/factory_defaults.hpp) supply values that match across the tested presets of a family or mode. A preset can also specify individual values by graph index. These override the calculation and can include delay addresses, weights, initial phases and levels.
+4. Fixed operands come from the same [layouts](../tools/layouts) as the optimized kernels. The [generator](../tools/generate.py) produces both the kernels and the [shared arrays](../engine/optimized/factory_layouts.inc). The 224X graphs embed their fixed operands directly in the arithmetic. Missing values and invalid indices indicate a malformed built-in bank and stop initialization.
 
-## Из чего складываются 156 566 значений
+## Breakdown of the 156,566 initial values
 
-Во всех числовых столбцах, кроме последнего, считаются позиции в стартовых векторах. Общие константы учтены столько раз, сколько используются.
+Each column except the last counts positions in the initial DSP state. A shared constant counts once for each position it fills.
 
-| Модель | Раскладка | Общие начальные | Расчёт C++ | Индивидуальные | Программ без индивидуальных поправок |
+| Family | Fixed layout | Shared defaults | Computed in C++ | Individual values | Presets without individual overrides |
 |---|---:|---:|---:|---:|---:|
 | 224X | 0 | 0 | 364 | 195 | 2 / 13 |
-| PCM70 | 65 028 | 1 228 | 28 447 | 8 | 55 / 59 |
-| 480L | 11 475 | 192 | 15 357 | 54 | 110 / 126 |
-| 300L | 20 194 | 3 212 | 10 740 | 72 | 90 / 101 |
-| **Всего** | **96 697** | **4 632** | **54 908** | **329** | **257 / 299** |
+| PCM70 | 65,028 | 1,228 | 28,447 | 8 | 55 / 59 |
+| 480L | 11,475 | 192 | 15,357 | 54 | 110 / 126 |
+| 300L | 20,194 | 3,212 | 10,740 | 72 | 90 / 101 |
+| **Total** | **96,697** | **4,632** | **54,908** | **329** | **257 / 299** |
 
-Расчёт использует в том числе кривые контроллеров, калибровки и исходные координаты движения. Для 62 позиций расчёт дал другой результат, для 267 нет полного расчёта. Все 329 сохранены явно. Из них 42 приходятся на Multi Tap у 480L. Числа относятся к заводским положениям. Совпадение в нескольких пресетах не устанавливает, что величина постоянна при всех комбинациях ручек.
+Calculations use control curves, calibration data and the initial positions of moving taps. For 62 positions the calculation differed from the reference. Another 267 lack a complete formula. Presets store all 329 values explicitly, including 42 for 480L Multi Tap. These counts apply to factory settings. Agreement across several presets does not establish that a value stays constant for every combination of controls.
 
-## Проверка и происхождение
+## Verification
 
-[Тест начальных значений](../tests/factory_test.cpp) проверяет число параметров и контрольную сумму рабочего вектора каждого пресета. После сборки запустите `ctest --preset mac` и `python3 tools/generate.py --check`. Подробности о способах восстановления собраны в [описании происхождения](PROVENANCE.md).
+The [factory test](../tests/factory_test.cpp) checks the number of entries and checksum of every preset's initial state. After building on macOS, run `ctest --preset mac` and `python3 tools/generate.py --check`. See [development notes](PROVENANCE.md) for the reconstruction methods.

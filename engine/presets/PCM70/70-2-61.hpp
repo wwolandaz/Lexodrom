@@ -1,6 +1,6 @@
 #pragma once
 // PCM70 · 70-2-61 · 2-61 CASCADE BPM
-// Один пресет. Общая арифметика в algorithms/PCM70/cascade.cpp.
+// Preset definition. Shared DSP code in algorithms/PCM70/cascade.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,16 +9,16 @@ Stereo kernel_PCM70_cascade(Dsp &,uint32_t,int,int);
 namespace p70_2_61 {
 
 static constexpr Patch dsp{kernel_PCM70_cascade, "PCM70/cascade", R"DSP(PCM70 · 2-61 CASCADE BPM
-33854 Гц · входов 1 · выходов 2 · 1024 коэффициентов и адресов
-Моно → обработка → MIX с прямым сигналом → L/R
+33854 Hz · 1 input · 2 outputs · 1024 coefficients and addresses
+Mono → processing → MIX with dry signal → L/R
 
-Модуляция и контроллеры
-├─ PCH MST → шесть длин резонаторов по нотам равномерной темперации
-├─ RESN MST → шесть знаковых коэффициентов резонанса
-├─ V3 FDBK и V6 FDBK → отрицательный и положительный возвраты
-└─ У мастеров уровня, высоты, резонанса и панорамы сохраняется сдвиг за границами шкалы
+Modulation and controllers
+├─ PCH MST → six resonator lengths tuned to equal temperament
+├─ RESN MST → six signed resonance coefficients
+├─ V3 FDBK and V6 FDBK → negative and positive feedback paths
+└─ Master level, pitch, resonance and pan retain offsets beyond the scale limits
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0     462 … 562      562   MIX 100 % WET           Graph · Wet
    1     461 … 563      549   FX ADJ - 2 DB           Graph · Trim
    2     448 … 575      448   SOFT KNOB   0           Controller
@@ -62,70 +62,70 @@ static constexpr Patch dsp{kernel_PCM70_cascade, "PCM70/cascade", R"DSP(PCM70 ·
   55     462 … 562      542   V5 PAN 30 RT            Graph · CascadePan70
   56     462 … 562      562   V6 PAN 50 RT            Graph · CascadePan70
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Каскад задержек. Общий уровень и шесть локальных уровней задают веса отводов.
-Память · записей A = 13, B = 0. Задержки указаны в отсчётах.
-Выход L
-├─ отвод p[310] · 1 ← A3 · p[157] · сумма
-│  ├─ отвод p[103] · 1 ← A2 · p[140] · сумма
-│  │  ├─ отвод p[103] · 1 ← ↩ A2
-│  │  ├─ отвод p[70] · 36097 ← A1 · p[77]
-│  │  │  └─ вход L
-│  │  └─ отвод p[87] · 518 ← ↩ A2
-│  ├─ отвод p[70] · 36097 ← см. A1
-│  └─ отвод p[87] · 518 ← см. A2
-├─ отвод p[327] · 1 ← A5 · p[237] · сумма
-│  ├─ отвод p[183] · 1 ← A4 · p[220] · сумма
-│  │  ├─ отвод p[183] · 1 ← ↩ A4
-│  │  ├─ отвод p[150] · 39425 ← см. A1
-│  │  └─ отвод p[167] · 259 ← ↩ A4
-│  ├─ отвод p[150] · 39425 ← см. A1
-│  └─ отвод p[167] · 259 ← см. A4
-├─ отвод p[343] · 1 ← A7 · p[317] · сумма
-│  ├─ отвод p[263] · 1 ← A6 · p[300] · сумма
-│  │  ├─ отвод p[263] · 1 ← ↩ A6
-│  │  ├─ отвод p[230] · 43009 ← см. A1
-│  │  └─ отвод p[247] · 259 ← ↩ A6
-│  ├─ отвод p[230] · 43009 ← см. A1
-│  └─ отвод p[247] · 259 ← см. A6
-├─ отвод p[359] · 1 ← A9 · p[517] · сумма
-│  ├─ отвод p[463] · 1 ← A8 · p[500] · сумма
-│  │  ├─ отвод p[463] · 1 ← ↩ A8
-│  │  ├─ отвод p[430] · 46337 ← см. A1
-│  │  └─ отвод p[447] · 129 ← ↩ A8
-│  ├─ отвод p[430] · 46337 ← см. A1
-│  └─ отвод p[447] · 129 ← см. A8
-├─ отвод p[375] · 1 ← A11 · p[597] · сумма
-│  ├─ отвод p[543] · 1 ← A10 · p[580] · сумма
-│  │  ├─ отвод p[543] · 1 ← ↩ A10
-│  │  ├─ отвод p[510] · 49665 ← см. A1
-│  │  └─ отвод p[527] · 65 ← ↩ A10
-│  ├─ отвод p[510] · 49665 ← см. A1
-│  └─ отвод p[527] · 65 ← см. A10
-└─ отвод p[391] · 1 ← A13 · p[677] · сумма
-   ├─ отвод p[623] · 1 ← A12 · p[660] · сумма
-   │  ├─ отвод p[623] · 1 ← ↩ A12
-   │  ├─ отвод p[590] · 52993 ← см. A1
-   │  └─ отвод p[607] · 32 ← ↩ A12
-   ├─ отвод p[590] · 52993 ← см. A1
-   └─ отвод p[607] · 32 ← см. A12
-Выход R
-└─ кадр −1 ← Z8 · сумма
-   ├─ отвод p[687] · 1 ← см. A5
-   ├─ отвод p[703] · 1 ← см. A7
-   ├─ отвод p[719] · 1 ← см. A9
-   ├─ отвод p[735] · 1 ← см. A11
-   └─ отвод p[751] · 1 ← см. A13
+Signal tree at factory settings · from outputs to sources
+Cascaded delays. The master level and six individual levels set the tap weights.
+Memory writes · A = 13, B = 0. Delays are in samples.
+Output L
+├─ tap p[310] · 1 ← A3 · p[157] · sum
+│  ├─ tap p[103] · 1 ← A2 · p[140] · sum
+│  │  ├─ tap p[103] · 1 ← ↩ A2
+│  │  ├─ tap p[70] · 36097 ← A1 · p[77]
+│  │  │  └─ input L
+│  │  └─ tap p[87] · 518 ← ↩ A2
+│  ├─ tap p[70] · 36097 ← see A1
+│  └─ tap p[87] · 518 ← see A2
+├─ tap p[327] · 1 ← A5 · p[237] · sum
+│  ├─ tap p[183] · 1 ← A4 · p[220] · sum
+│  │  ├─ tap p[183] · 1 ← ↩ A4
+│  │  ├─ tap p[150] · 39425 ← see A1
+│  │  └─ tap p[167] · 259 ← ↩ A4
+│  ├─ tap p[150] · 39425 ← see A1
+│  └─ tap p[167] · 259 ← see A4
+├─ tap p[343] · 1 ← A7 · p[317] · sum
+│  ├─ tap p[263] · 1 ← A6 · p[300] · sum
+│  │  ├─ tap p[263] · 1 ← ↩ A6
+│  │  ├─ tap p[230] · 43009 ← see A1
+│  │  └─ tap p[247] · 259 ← ↩ A6
+│  ├─ tap p[230] · 43009 ← see A1
+│  └─ tap p[247] · 259 ← see A6
+├─ tap p[359] · 1 ← A9 · p[517] · sum
+│  ├─ tap p[463] · 1 ← A8 · p[500] · sum
+│  │  ├─ tap p[463] · 1 ← ↩ A8
+│  │  ├─ tap p[430] · 46337 ← see A1
+│  │  └─ tap p[447] · 129 ← ↩ A8
+│  ├─ tap p[430] · 46337 ← see A1
+│  └─ tap p[447] · 129 ← see A8
+├─ tap p[375] · 1 ← A11 · p[597] · sum
+│  ├─ tap p[543] · 1 ← A10 · p[580] · sum
+│  │  ├─ tap p[543] · 1 ← ↩ A10
+│  │  ├─ tap p[510] · 49665 ← see A1
+│  │  └─ tap p[527] · 65 ← ↩ A10
+│  ├─ tap p[510] · 49665 ← see A1
+│  └─ tap p[527] · 65 ← see A10
+└─ tap p[391] · 1 ← A13 · p[677] · sum
+   ├─ tap p[623] · 1 ← A12 · p[660] · sum
+   │  ├─ tap p[623] · 1 ← ↩ A12
+   │  ├─ tap p[590] · 52993 ← see A1
+   │  └─ tap p[607] · 32 ← ↩ A12
+   ├─ tap p[590] · 52993 ← see A1
+   └─ tap p[607] · 32 ← see A12
+Output R
+└─ frame −1 ← Z8 · sum
+   ├─ tap p[687] · 1 ← see A5
+   ├─ tap p[703] · 1 ← see A7
+   ├─ tap p[719] · 1 ← see A9
+   ├─ tap p[735] · 1 ← see A11
+   └─ tap p[751] · 1 ← see A13
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Model movement={"70-2-61",nullptr,0,nullptr,0,nullptr,0,nullptr,0,0,{}};
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,462,562,562,"MIX 100 % WET"), Graph, Wet, {}},
     {dial(1,461,563,549,"FX ADJ - 2 DB"), Graph, Trim, {}},

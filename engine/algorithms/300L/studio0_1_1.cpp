@@ -1,7 +1,7 @@
 // 300L/studio0_1_1
-// Одиночная схема. Ранние отражения и пространство.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Single machine. Early reflections and ambience.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-30.hpp, 300-31.hpp, 300-32.hpp, 300-33.hpp, 300-34.hpp
 //   300-35.hpp, 300-36.hpp, 300-37.hpp, 300-38.hpp, 300-39.hpp
 //   300-40.hpp, 300-41.hpp, 300-42.hpp, 300-43.hpp, 300-44.hpp

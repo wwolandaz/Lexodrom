@@ -1,8 +1,8 @@
 // PCM70/hall
-// Зал. Две пары отводов смешиваются по фазе 0…32. Огибающая меняет усиление в обратных связях.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/PCM70/
+// Hall. Phase 0…32 controls the crossfade of each of two tap pairs. The envelope adjusts feedback gains.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// The ring buffer uses d.a. The order of reads, writes and rounding affects the result.
+// Preset files in presets/PCM70/
 //   70-2-30.hpp, 70-2-31.hpp, 70-2-32.hpp, 70-2-65.hpp, 70-3-30.hpp
 //   70-3-31.hpp, 70-3-32.hpp, 70-3-33.hpp, 70-3-34.hpp
 #include "graph.hpp"

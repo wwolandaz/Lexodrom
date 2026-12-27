@@ -1,6 +1,6 @@
 # Lexodrom
 
-[Русская документация](README.ru.md) · [Browse all 299 presets](docs/PRESETS.md) · [GPL-3.0-only](LICENSE)
+[Developer guide](docs/DEVELOPMENT.md) · [Browse all 299 presets](docs/PRESETS.md) · [GPL-3.0-only](LICENSE)
 
 Lexodrom is a stereo reverb and delay plug-in for macOS and Windows. One searchable bank brings together 299 programs based on the Lexicon 224X, PCM70, 480L and 300L. It runs locally without firmware images, an external emulator or a network connection.
 
@@ -14,6 +14,12 @@ Press **/** to search for a program. Use the page arrows to see its controls. Cl
 | PCM70 | 59 | 7 | [Spim Echoes](engine/presets/PCM70/70-2-05.hpp) |
 | 480L | 126 | 11 | [Large+Stage](engine/presets/480L/480-2.hpp) |
 | 300L | 101 | 9 | [Large Hall](engine/presets/300L/300-0.hpp) |
+
+## Editing values
+
+Click a value to select the number. Click again to place the cursor. Drag or hold Shift while using the arrow keys to select text. Home and End move within the field. Use Option on macOS or Ctrl on Windows to move by word. Standard select, copy, cut, paste, undo and redo shortcuts work inside the field. Windows also supports Ctrl+Y for redo.
+
+Press Enter to apply an edit or Esc to cancel. Tab and Shift+Tab apply the value and move between fields. The editor accepts decimal points or commas, units appropriate to the parameter and a raw fader position prefixed with `#`. The single-line fields accept Latin text. Pasted text can include a typographic minus, an infinity symbol or a nonbreaking space. The editor rejects the entire paste if it is too long or contains unsupported characters.
 
 ## Build from source
 
@@ -48,6 +54,8 @@ Copy the entire `build-win/plugins/Lexodrom.vst3` directory to the Windows VST3 
 - [DSP graphs](engine/algorithms) implement the fixed-point audio processing. [Controllers](engine/controllers) update parameters and modulation. [Factory recall](engine/controllers/factory.cpp) calculates the starting state.
 - [Editor](editor), [plug-in wrappers](plugin) and [tests](tests) cover the interface, host integration and regression checks.
 - After editing a scalar graph, run `python3 tools/generate.py` and `python3 tools/generate.py --check` with Python 3.9 or newer. The build itself does not require Python.
+
+See the [developer guide](docs/DEVELOPMENT.md) for the source map, control updates, session compatibility and host tests. The [factory recall guide](docs/FACTORY.md) explains how presets get their initial DSP state.
 
 ## License and origins
 

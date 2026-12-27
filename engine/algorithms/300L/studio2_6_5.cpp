@@ -1,7 +1,7 @@
 // 300L/studio2_6_5
-// Последовательная схема CC. Реверберация в первой секции.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Cascade (CC). The first stage applies reverb.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-125.hpp, 300-140.hpp, 300-142.hpp, 300-143.hpp
 #include "graph.hpp"
 namespace rg {

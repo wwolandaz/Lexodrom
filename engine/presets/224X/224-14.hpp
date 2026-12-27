@@ -1,6 +1,6 @@
 #pragma once
 // 224X · 224-14 · 224X 14
-// Один пресет. Общая арифметика в algorithms/224X/vintage14.cpp.
+// Preset definition. Shared DSP code in algorithms/224X/vintage14.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_224X_vintage14(Dsp &,uint32_t,int,int);
 namespace p224_14 {
 
 static constexpr Patch dsp{kernel_224X_vintage14, "224X/vintage14", R"DSP(224X · 224X 14
-33139 Гц · входов 1 · выходов 2 · 6 коэффициентов и адресов
-Моно → сеть задержек → L/R · выход 16 бит
+33139 Hz · 1 input · 2 outputs · 6 coefficients and addresses
+Mono → delay network → L/R · 16-bit output
 
-Модуляция и контроллеры
-└─ Сканирование фейдеров, BASS и MID → отложенные записи
-Опрос · период 256, обновление 2384, дисплей 568. Коды BASS 128, MID 128.
+Modulation and controllers
+└─ Fader, BASS and MID scans → deferred writes
+Polling · period 256, update 2384, display 568. Codes BASS 128, MID 128.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0       0 … 255      134   F1                      Graph · MixerFader
    1       0 … 255       97   F2                      Graph · MixerFader
    2       0 … 255       34   F3                      Graph · MixerFader
@@ -24,50 +24,50 @@ static constexpr Patch dsp{kernel_224X_vintage14, "224X/vintage14", R"DSP(224X �
    4       0 … 255       87   F5                      Graph · MixerFader
    5       0 … 255        2   F6                      Graph · MixerFader
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Программа 14. Монофонический вход, раздельные выходы и кольцевая память. Ключи фейдеров приведены в файле пресета.
-Память · записей A = 8, B = 0. Задержки указаны в отсчётах.
-Выход L
-├─ отвод 5441 · 1 ← A8 · 5440 · сумма
-│  ├─ отвод 5441 · 1 ← ↩ A8
-│  ├─ отвод 5997 · 557 ← ↩ A8
-│  └─ отвод 28218 · 8570 ← A5 · 19648 · сумма
-│     ├─ отвод 28218 · 8570 ← ↩ A5
-│     ├─ отвод 13330 · 6802 ← A1 · 6528 · сумма
-│     │  ├─ отвод 13330 · 6802 ← ↩ A1
-│     │  ├─ отвод 28218 · 8570 ← ↩ A5
-│     │  └─ вход L
-│     └─ вход L
-├─ отвод 4353 · 1 ← A7 · 4352 · сумма
-│  ├─ отвод 4353 · 1 ← ↩ A7
-│  ├─ отвод 4726 · 374 ← ↩ A7
-│  └─ отвод 22982 · 3334 ← см. A5
-├─ отвод 3265 · 1 ← A6 · 3264 · сумма
-│  ├─ отвод 3265 · 1 ← ↩ A6
-│  ├─ отвод 3546 · 282 ← ↩ A6
-│  └─ отвод 24750 · 5102 ← см. A5
-├─ отвод 2177 · 1 ← A4 · 2176 · сумма
-│  ├─ отвод 2177 · 1 ← ↩ A4
-│  ├─ отвод 2401 · 225 ← ↩ A4
-│  └─ отвод 13330 · 6802 ← см. A1
-├─ отвод 1089 · 1 ← A3 · 1088 · сумма
-│  ├─ отвод 1089 · 1 ← ↩ A3
-│  ├─ отвод 1278 · 190 ← ↩ A3
-│  └─ отвод 8230 · 1702 ← см. A1
-└─ отвод 1 · 1 ← A2 · 0 · сумма
-   ├─ отвод 1 · 1 ← ↩ A2
-   ├─ отвод 143 · 143 ← ↩ A2
-   └─ отвод 6666 · 138 ← см. A1
-Выход R
-├─ отвод 5441 · 1 ← см. A8
-├─ отвод 4353 · 1 ← см. A7
-├─ отвод 3265 · 1 ← см. A6
-├─ отвод 2177 · 1 ← см. A4
-├─ отвод 1089 · 1 ← см. A3
-└─ отвод 1 · 1 ← см. A2
+Signal tree at factory settings · from outputs to sources
+Program 14. Mono input, separate outputs and a ring buffer. See the preset file for fader keys.
+Memory writes · A = 8, B = 0. Delays are in samples.
+Output L
+├─ tap 5441 · 1 ← A8 · 5440 · sum
+│  ├─ tap 5441 · 1 ← ↩ A8
+│  ├─ tap 5997 · 557 ← ↩ A8
+│  └─ tap 28218 · 8570 ← A5 · 19648 · sum
+│     ├─ tap 28218 · 8570 ← ↩ A5
+│     ├─ tap 13330 · 6802 ← A1 · 6528 · sum
+│     │  ├─ tap 13330 · 6802 ← ↩ A1
+│     │  ├─ tap 28218 · 8570 ← ↩ A5
+│     │  └─ input L
+│     └─ input L
+├─ tap 4353 · 1 ← A7 · 4352 · sum
+│  ├─ tap 4353 · 1 ← ↩ A7
+│  ├─ tap 4726 · 374 ← ↩ A7
+│  └─ tap 22982 · 3334 ← see A5
+├─ tap 3265 · 1 ← A6 · 3264 · sum
+│  ├─ tap 3265 · 1 ← ↩ A6
+│  ├─ tap 3546 · 282 ← ↩ A6
+│  └─ tap 24750 · 5102 ← see A5
+├─ tap 2177 · 1 ← A4 · 2176 · sum
+│  ├─ tap 2177 · 1 ← ↩ A4
+│  ├─ tap 2401 · 225 ← ↩ A4
+│  └─ tap 13330 · 6802 ← see A1
+├─ tap 1089 · 1 ← A3 · 1088 · sum
+│  ├─ tap 1089 · 1 ← ↩ A3
+│  ├─ tap 1278 · 190 ← ↩ A3
+│  └─ tap 8230 · 1702 ← see A1
+└─ tap 1 · 1 ← A2 · 0 · sum
+   ├─ tap 1 · 1 ← ↩ A2
+   ├─ tap 143 · 143 ← ↩ A2
+   └─ tap 6666 · 138 ← see A1
+Output R
+├─ tap 5441 · 1 ← see A8
+├─ tap 4353 · 1 ← see A7
+├─ tap 3265 · 1 ← see A6
+├─ tap 2177 · 1 ← see A4
+├─ tap 1089 · 1 ← see A3
+└─ tap 1 · 1 ← see A2
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Model movement={"224-14",nullptr,0,nullptr,0,nullptr,0,nullptr,0,0,{}};
@@ -79,7 +79,7 @@ static constexpr VintageProfile pickup={"224-14",99,244,256,2384,568,128,128,{71
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,0,255,134,"F1"), Graph, MixerFader, {}},
     {dial(1,0,255,97,"F2"), Graph, MixerFader, {}},

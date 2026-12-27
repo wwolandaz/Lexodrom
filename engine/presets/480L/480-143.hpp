@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-143 · 15.3 BOUNCE GLIDE
-// Один пресет. Общая арифметика в algorithms/480L/glide.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/glide.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_480L_glide(Dsp &,uint32_t,int,int);
 namespace p480_143 {
 
 static constexpr Patch dsp{kernel_480L_glide, "480L/glide", R"DSP(480L · 15.3 BOUNCE GLIDE
-48000 Гц · входов 2 · выходов 2 · 66 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 66 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-└─ Подвижные задержки Glide
-Стартовых событий · 2.
+Modulation and controllers
+└─ Variable Glide delays
+Startup events · 2.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    8       0 … 255       67   SPD L SPEED             Controller
   12       0 … 255       28   SPD R SPEED             Controller
    7       0 … 30         2   MAX L MAX SHIFT         Controller
@@ -36,35 +36,35 @@ static constexpr Patch dsp{kernel_480L_glide, "480L/glide", R"DSP(480L · 15.3 B
   16       0 … 112      112   PAN L DELAY PAN         Graph · GlideControl480
   17       0 … 112        0   PAN R DELAY PAN         Graph · GlideControl480
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Задержки со скольжением. Два соседних чтения и дробный вес образуют интерполятор.
-Память · записей A = 5, B = 5. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z1
-   └─ отвод p[17] · 2 ← B4 · p[50] · сумма
-      ├─ отвод p[45] · 1 ← ↩ B4
-      └─ отвод p[41] · 1 ← B2 · p[14] · сумма
-         ├─ отвод p[3] · 4936 ← B1 · p[0]
-         │  └─ кадр −1 ← Z0 · сумма
-         │     ├─ отвод p[33] · 2 ← см. A3
-         │     ├─ отвод p[45] · 1 ← ↩ B4
-         │     ├─ отвод p[41] · 1 ← ↩ B2
-         │     └─ вход R
-         └─ отвод p[5] · 4935 ← см. B1
-Выход R
-└─ кадр −1 ← Z2
-   └─ отвод p[16] · 2 ← A3 · p[48] · сумма
-      ├─ отвод p[43] · 1 ← ↩ A3
-      └─ отвод p[40] · 1 ← A1 · p[12] · сумма
-         ├─ отвод p[2] · 4947 ← A5 · p[61] · сумма
-         │  ├─ отвод p[35] · 1 ← см. B4
-         │  ├─ отвод p[43] · 1 ← ↩ A3
-         │  ├─ отвод p[40] · 1 ← ↩ A1
-         │  └─ вход L
-         └─ отвод p[4] · 4946 ← см. A5
+Signal tree at factory settings · from outputs to sources
+Glide delays. A fractional weight interpolates between two adjacent reads.
+Memory writes · A = 5, B = 5. Delays are in samples.
+Output L
+└─ frame −1 ← Z1
+   └─ tap p[17] · 2 ← B4 · p[50] · sum
+      ├─ tap p[45] · 1 ← ↩ B4
+      └─ tap p[41] · 1 ← B2 · p[14] · sum
+         ├─ tap p[3] · 4936 ← B1 · p[0]
+         │  └─ frame −1 ← Z0 · sum
+         │     ├─ tap p[33] · 2 ← see A3
+         │     ├─ tap p[45] · 1 ← ↩ B4
+         │     ├─ tap p[41] · 1 ← ↩ B2
+         │     └─ input R
+         └─ tap p[5] · 4935 ← see B1
+Output R
+└─ frame −1 ← Z2
+   └─ tap p[16] · 2 ← A3 · p[48] · sum
+      ├─ tap p[43] · 1 ← ↩ A3
+      └─ tap p[40] · 1 ← A1 · p[12] · sum
+         ├─ tap p[2] · 4947 ← A5 · p[61] · sum
+         │  ├─ tap p[35] · 1 ← see B4
+         │  ├─ tap p[43] · 1 ← ↩ A3
+         │  ├─ tap p[40] · 1 ← ↩ A1
+         │  └─ input L
+         └─ tap p[4] · 4946 ← see A5
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 // Speed, initial counter, coast, SPD, MAX, return and swing counts, seek destination.
@@ -78,7 +78,7 @@ static constexpr Model movement={"480-143",nullptr,0,nullptr,0,nullptr,0,nullptr
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(8,0,255,67,"SPD L SPEED"), Controller, Normal, {}},
     {dial(12,0,255,28,"SPD R SPEED"), Controller, Normal, {}},
@@ -109,7 +109,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::layout480L_glide, {}, {
     {10, 169}, {11, 186},
 });

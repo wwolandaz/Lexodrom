@@ -1,7 +1,7 @@
 // 300L/studio1_6_6
-// Двойная схема DM. Реверберация в первой секции.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Dual machine (DM). The first stage applies reverb.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-100.hpp, 300-114.hpp, 300-115.hpp, 300-117.hpp
 #include "graph.hpp"
 namespace rg {

@@ -1,8 +1,8 @@
 // 480L/multitap
-// Многоотводная задержка. В каждом файле пресета заданы позиции и коэффициенты чтения.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Multi-tap delay. Each preset specifies the tap positions and read weights.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-41.hpp, 480-42.hpp, 480-43.hpp, 480-44.hpp, 480-45.hpp
 //   480-46.hpp, 480-48.hpp, 480-49.hpp
 #include "graph.hpp"

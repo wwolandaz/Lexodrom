@@ -1,7 +1,7 @@
 // 300L/studio1_5_5
-// Двойная схема DM. Задержка в первой секции.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Dual machine (DM). The first stage applies delay.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-104.hpp, 300-110.hpp, 300-111.hpp, 300-112.hpp, 300-116.hpp
 //   300-120.hpp, 300-121.hpp, 300-122.hpp, 300-123.hpp
 #include "graph.hpp"

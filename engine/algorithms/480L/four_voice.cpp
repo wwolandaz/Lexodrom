@@ -1,8 +1,8 @@
 // 480L/four_voice
-// Четыре голоса задержки. Сигнал собирается из двух банков кольцевой памяти.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Four delay voices. Two banks of ring buffers supply the signal.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-51.hpp, 480-52.hpp, 480-53.hpp, 480-54.hpp, 480-55.hpp
 //   480-56.hpp, 480-57.hpp, 480-58.hpp, 480-59.hpp, 480-60.hpp
 #include "graph.hpp"

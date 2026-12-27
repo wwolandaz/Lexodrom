@@ -1,6 +1,6 @@
 #pragma once
 // 300L · 300-112 · 12.3 DM:X-TRAFFIC
-// Один пресет. Общая арифметика в algorithms/300L/studio1_5_5.cpp.
+// Preset definition. Shared DSP code in algorithms/300L/studio1_5_5.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_300L_studio1_5_5(Dsp &,uint32_t,int,int);
 namespace p300_112 {
 
 static constexpr Patch dsp{kernel_300L_studio1_5_5, "300L/studio1_5_5", R"DSP(300L · 12.3 DM:X-TRAFFIC
-48000 Гц · входов 2 · выходов 2 · 278 коэффициентов и адресов
-Стерео → входной микшер → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 278 coefficients and addresses
+Stereo → input mixer → processing → L/R
 
-Модуляция и контроллеры
-└─ Общий источник → две головки Q8
-LFO · код скорости 3, смещения (371,78), глубины (18240,184080).
+Modulation and controllers
+└─ Shared source → two Q8 heads
+LFO · rate code 3, offsets (371,78), depths (18240,184080).
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0       0 … 959      371   FDL FLANGE DELAY        Graph · Flange
    1       0 … 959        1   FBD L BASE DELAY        Graph
    2       0 … 959        0   FBD R BASE DELAY        Graph
@@ -67,82 +67,82 @@ LFO · код скорости 3, смещения (371,78), глубины (182
   59       0 … 25        25   LVL Input level         Graph · SplitPan
   57       0 … 127      127   MIX Effect mix          Graph
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Двойная схема DM. Задержка в первой секции.
-Память · записей A = 10, B = 10. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z0 · сумма
-   ├─ отвод p[174] · 733 ← A6 · p[106] · сумма
-   │  ├─ отвод p[98] · 27169 ← A9 · p[156] · сумма
-   │  │  ├─ отвод p[148] · 14573 ← ↩ A6
-   │  │  ├─ отвод p[138] · 0 ← A2 · p[30] · сумма
-   │  │  │  ├─ отвод p[12] · 2 ← A1 · p[4]
-   │  │  │  │  └─ кадр −1 ← см. Z4
-   │  │  │  ├─ отвод p[2] · 1 ← см. A1
-   │  │  │  └─ отвод p[18] · 1 ← см. A1
-   │  │  ├─ отвод p[128] · 386 ← A8 · p[140] · сумма
-   │  │  │  ├─ отвод p[128] · 386 ← ↩ A8
-   │  │  │  ├─ отвод p[114] · 357 ← A7 · p[120] · сумма
-   │  │  │  │  ├─ отвод p[114] · 357 ← ↩ A7
-   │  │  │  │  └─ отвод p[104] · 9877 ← ↩ A9
-   │  │  │  └─ отвод p[104] · 9877 ← ↩ A9
-   │  │  ├─ отвод p[114] · 357 ← см. A7
-   │  │  └─ отвод p[104] · 9877 ← ↩ A9
-   │  ├─ отвод p[88] · 0 ← A3 · p[56] · сумма
-   │  │  ├─ отвод p[38] · 2 ← A10 · p[176]
-   │  │  │  └─ кадр −1 ← Z9
-   │  │  │     └─ вход L
-   │  │  ├─ отвод p[28] · 1 ← см. A10
-   │  │  └─ отвод p[44] · 2 ← см. A10
-   │  ├─ отвод p[78] · 289 ← A5 · p[90] · сумма
-   │  │  ├─ отвод p[78] · 289 ← ↩ A5
-   │  │  ├─ отвод p[64] · 260 ← A4 · p[70] · сумма
-   │  │  │  ├─ отвод p[64] · 260 ← ↩ A4
-   │  │  │  └─ отвод p[54] · 18137 ← ↩ A6
-   │  │  └─ отвод p[54] · 18137 ← ↩ A6
-   │  ├─ отвод p[64] · 260 ← см. A4
-   │  └─ отвод p[54] · 18137 ← ↩ A6
-   └─ отвод p[164] · 1397 ← см. A9
-Выход R
-└─ кадр −1 ← Z11 · сумма
-   ├─ отвод p[175] · 11357 ← B6 · p[110] · сумма
-   │  ├─ отвод p[99] · 2469 ← B9 · p[160] · сумма
-   │  │  ├─ отвод p[149] · 3605 ← ↩ B6
-   │  │  ├─ отвод p[139] · 0 ← B2 · p[34] · сумма
-   │  │  │  ├─ отвод p[13] · 2 ← B1 · p[8]
-   │  │  │  │  └─ кадр −1 ← см. Z8
-   │  │  │  ├─ отвод p[3] · 1 ← см. B1
-   │  │  │  └─ отвод p[19] · 189 ← см. B1
-   │  │  ├─ отвод p[129] · 319 ← B8 · p[144] · сумма
-   │  │  │  ├─ отвод p[129] · 319 ← ↩ B8
-   │  │  │  ├─ отвод p[115] · 290 ← B7 · p[124] · сумма
-   │  │  │  │  ├─ отвод p[115] · 290 ← ↩ B7
-   │  │  │  │  └─ отвод p[105] · 1265 ← ↩ B9
-   │  │  │  └─ отвод p[105] · 1265 ← ↩ B9
-   │  │  ├─ отвод p[115] · 290 ← см. B7
-   │  │  └─ отвод p[105] · 1265 ← ↩ B9
-   │  ├─ отвод p[89] · 0 ← B3 · p[60] · сумма
-   │  │  ├─ отвод p[39] · 2 ← B10 · p[180]
-   │  │  │  └─ кадр −1 ← Z10
-   │  │  │     └─ вход R
-   │  │  ├─ отвод p[29] · 1 ← см. B10
-   │  │  └─ отвод p[45] · 256 ← см. B10
-   │  ├─ отвод p[79] · 524 ← B5 · p[94] · сумма
-   │  │  ├─ отвод p[79] · 524 ← ↩ B5
-   │  │  ├─ отвод p[65] · 495 ← B4 · p[74] · сумма
-   │  │  │  ├─ отвод p[65] · 495 ← ↩ B4
-   │  │  │  └─ отвод p[55] · 3521 ← ↩ B6
-   │  │  └─ отвод p[55] · 3521 ← ↩ B6
-   │  ├─ отвод p[65] · 495 ← см. B4
-   │  └─ отвод p[55] · 3521 ← ↩ B6
-   └─ отвод p[165] · 11393 ← см. B9
-Ветвь Z4
-└─ вход L
-Ветвь Z8
-└─ вход R
+Signal tree at factory settings · from outputs to sources
+Dual machine (DM). The first stage applies delay.
+Memory writes · A = 10, B = 10. Delays are in samples.
+Output L
+└─ frame −1 ← Z0 · sum
+   ├─ tap p[174] · 733 ← A6 · p[106] · sum
+   │  ├─ tap p[98] · 27169 ← A9 · p[156] · sum
+   │  │  ├─ tap p[148] · 14573 ← ↩ A6
+   │  │  ├─ tap p[138] · 0 ← A2 · p[30] · sum
+   │  │  │  ├─ tap p[12] · 2 ← A1 · p[4]
+   │  │  │  │  └─ frame −1 ← see Z4
+   │  │  │  ├─ tap p[2] · 1 ← see A1
+   │  │  │  └─ tap p[18] · 1 ← see A1
+   │  │  ├─ tap p[128] · 386 ← A8 · p[140] · sum
+   │  │  │  ├─ tap p[128] · 386 ← ↩ A8
+   │  │  │  ├─ tap p[114] · 357 ← A7 · p[120] · sum
+   │  │  │  │  ├─ tap p[114] · 357 ← ↩ A7
+   │  │  │  │  └─ tap p[104] · 9877 ← ↩ A9
+   │  │  │  └─ tap p[104] · 9877 ← ↩ A9
+   │  │  ├─ tap p[114] · 357 ← see A7
+   │  │  └─ tap p[104] · 9877 ← ↩ A9
+   │  ├─ tap p[88] · 0 ← A3 · p[56] · sum
+   │  │  ├─ tap p[38] · 2 ← A10 · p[176]
+   │  │  │  └─ frame −1 ← Z9
+   │  │  │     └─ input L
+   │  │  ├─ tap p[28] · 1 ← see A10
+   │  │  └─ tap p[44] · 2 ← see A10
+   │  ├─ tap p[78] · 289 ← A5 · p[90] · sum
+   │  │  ├─ tap p[78] · 289 ← ↩ A5
+   │  │  ├─ tap p[64] · 260 ← A4 · p[70] · sum
+   │  │  │  ├─ tap p[64] · 260 ← ↩ A4
+   │  │  │  └─ tap p[54] · 18137 ← ↩ A6
+   │  │  └─ tap p[54] · 18137 ← ↩ A6
+   │  ├─ tap p[64] · 260 ← see A4
+   │  └─ tap p[54] · 18137 ← ↩ A6
+   └─ tap p[164] · 1397 ← see A9
+Output R
+└─ frame −1 ← Z11 · sum
+   ├─ tap p[175] · 11357 ← B6 · p[110] · sum
+   │  ├─ tap p[99] · 2469 ← B9 · p[160] · sum
+   │  │  ├─ tap p[149] · 3605 ← ↩ B6
+   │  │  ├─ tap p[139] · 0 ← B2 · p[34] · sum
+   │  │  │  ├─ tap p[13] · 2 ← B1 · p[8]
+   │  │  │  │  └─ frame −1 ← see Z8
+   │  │  │  ├─ tap p[3] · 1 ← see B1
+   │  │  │  └─ tap p[19] · 189 ← see B1
+   │  │  ├─ tap p[129] · 319 ← B8 · p[144] · sum
+   │  │  │  ├─ tap p[129] · 319 ← ↩ B8
+   │  │  │  ├─ tap p[115] · 290 ← B7 · p[124] · sum
+   │  │  │  │  ├─ tap p[115] · 290 ← ↩ B7
+   │  │  │  │  └─ tap p[105] · 1265 ← ↩ B9
+   │  │  │  └─ tap p[105] · 1265 ← ↩ B9
+   │  │  ├─ tap p[115] · 290 ← see B7
+   │  │  └─ tap p[105] · 1265 ← ↩ B9
+   │  ├─ tap p[89] · 0 ← B3 · p[60] · sum
+   │  │  ├─ tap p[39] · 2 ← B10 · p[180]
+   │  │  │  └─ frame −1 ← Z10
+   │  │  │     └─ input R
+   │  │  ├─ tap p[29] · 1 ← see B10
+   │  │  └─ tap p[45] · 256 ← see B10
+   │  ├─ tap p[79] · 524 ← B5 · p[94] · sum
+   │  │  ├─ tap p[79] · 524 ← ↩ B5
+   │  │  ├─ tap p[65] · 495 ← B4 · p[74] · sum
+   │  │  │  ├─ tap p[65] · 495 ← ↩ B4
+   │  │  │  └─ tap p[55] · 3521 ← ↩ B6
+   │  │  └─ tap p[55] · 3521 ← ↩ B6
+   │  ├─ tap p[65] · 495 ← see B4
+   │  └─ tap p[55] · 3521 ← ↩ B6
+   └─ tap p[165] · 11393 ← see B9
+Branch Z4
+└─ input L
+Branch Z8
+└─ input R
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 
 static constexpr Osc300Spec lfo={false,3,{371,78},{18240,184080},52,{0,127},{32512,-32512}};
@@ -150,7 +150,7 @@ static constexpr Model movement={"300-112",nullptr,0,nullptr,0,nullptr,0,nullptr
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(0,0,959,371,"FDL FLANGE DELAY"), Graph, Flange, {}},
     {dial(1,0,959,1,"FBD L BASE DELAY"), Graph, Normal, {
@@ -312,7 +312,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::layout300L_studio1_5_5, factory::layout300L_studio1_5_5Defaults, {
     {242, 1}, {243, 1}, {266, 3}, {267, 3},
 });

@@ -1,8 +1,8 @@
 // 480L/hall
-// Зал со стереофонической обратной связью. В пресетах с DCO детектор пиков управляет шестью коэффициентами.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Hall with stereo feedback. In DCO presets, a peak detector controls six coefficients.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-1.hpp, 480-10.hpp, 480-132.hpp, 480-133.hpp, 480-14.hpp
 //   480-15.hpp, 480-19.hpp, 480-2.hpp, 480-20.hpp, 480-21.hpp
 //   480-23.hpp, 480-24.hpp, 480-25.hpp, 480-26.hpp, 480-3.hpp

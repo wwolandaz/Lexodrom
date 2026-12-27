@@ -1,8 +1,8 @@
 // 480L/random_hall
-// Random Hall. SPIN задаёт скорость смены весов, WANDER сдвигает затихшие отводы.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Кольцевая память — d.a и d.b. Порядок чтения, записи и округления влияет на результат.
-// Файлы пресетов в presets/480L/
+// Random Hall. SPIN sets the rate of weight changes. WANDER moves taps while they are silent.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Ring buffers use d.a and d.b. The order of reads, writes and rounding affects the result.
+// Preset files in presets/480L/
 //   480-101.hpp, 480-102.hpp, 480-103.hpp, 480-104.hpp, 480-105.hpp
 //   480-106.hpp, 480-107.hpp, 480-108.hpp, 480-109.hpp, 480-110.hpp
 //   480-111.hpp, 480-112.hpp, 480-113.hpp, 480-114.hpp, 480-115.hpp

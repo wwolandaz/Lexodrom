@@ -1,6 +1,6 @@
 #pragma once
 // 480L · 480-197 · 20.7 SOFT ECHOES
-// Один пресет. Общая арифметика в algorithms/480L/echo.cpp.
+// Preset definition. Shared DSP code in algorithms/480L/echo.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_480L_echo(Dsp &,uint32_t,int,int);
 namespace p480_197 {
 
 static constexpr Patch dsp{kernel_480L_echo, "480L/echo", R"DSP(480L · 20.7 SOFT ECHOES
-48000 Гц · входов 2 · выходов 2 · 208 коэффициентов и адресов
-Стерео → буфер 16 отсчётов → обработка → L/R
+48000 Hz · 2 inputs · 2 outputs · 208 coefficients and addresses
+Stereo → 16-sample buffer → processing → L/R
 
-Модуляция и контроллеры
-└─ CHORUS · два контроллера по три голоса, по два отвода и одному весу на голос.
-   MASTER DLY складывается со временем каждого голоса до ограничения 15700.
+Modulation and controllers
+└─ CHORUS · two controllers with three voices each, two taps and one weight per voice.
+   Add MASTER DLY to each voice delay before applying the 15700 limit.
 
-Ключ   Диапазон      Старт    Обозначение на панели    Обработчик
+Key    Range         Default  Panel label             Handler
   26       0 … 99        38   DIF DIFFUSION            Graph · Network480
   28       0 … 1          1   DOF DIFFUSOR OFF 0=OFF   Graph
   27       0 … 63        21   ROL ROLLOFF HZ           Graph · EchoControl480
@@ -48,97 +48,97 @@ static constexpr Patch dsp{kernel_480L_echo, "480L/echo", R"DSP(480L · 20.7 SOF
   18       0 … 112       57   VOICE5 R PAN             Graph · EchoControl480
   19       0 … 112       57   ] VOICE6 R PAN           Graph · EchoControl480
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Эхо. Два независимых банка кольцевых задержек с регулируемыми весами.
-Память · записей A = 17, B = 19. Задержки указаны в отсчётах.
-Выход L
-└─ кадр −1 ← Z5 · сумма
-   ├─ отвод p[75] · 0 ← B8 · p[66]
-   │  └─ отвод p[57] · 1 ← B1 · p[0]
-   │     └─ кадр −1 ← Z4 · сумма
-   │        ├─ отвод p[187] · 29 ← B5 · p[44]
-   │        │  └─ отвод p[33] · 1165 ← см. B2
-   │        └─ отвод p[188] · 30 ← см. B5
-   ├─ отвод p[65] · 0 ← B6 · p[52]
-   │  └─ отвод p[41] · 2 ← B18 · p[177] · сумма
-   │     ├─ отвод p[159] · 29 ← B3 · p[28]
-   │     │  └─ отвод p[17] · 741 ← B2 · p[20] · сумма
-   │     │     ├─ отвод p[5] · 1 ← см. B1
-   │     │     ├─ кадр −1 ← см. Z3
-   │     │     ├─ кадр −1 ← см. Z2
-   │     │     └─ отвод p[8] · 1 ← ↩ B2
-   │     └─ отвод p[160] · 30 ← см. B3
-   ├─ отвод p[81] · 0 ← A7 · p[58]
-   │  └─ отвод p[47] · 2 ← A17 · p[201] · сумма
-   │     ├─ отвод p[180] · 29 ← A4 · p[34]
-   │     │  └─ отвод p[23] · 493 ← A1 · p[12] · сумма
-   │     │     ├─ кадр −1 ← см. Z1
-   │     │     ├─ кадр −1 ← см. Z0
-   │     │     └─ отвод p[3] · 1 ← ↩ A1
-   │     └─ отвод p[182] · 30 ← см. A4
-   ├─ отвод p[77] · 0 ← A6 · p[50]
-   │  └─ отвод p[39] · 2 ← A16 · p[184] · сумма
-   │     ├─ отвод p[166] · 29 ← A3 · p[26]
-   │     │  └─ отвод p[15] · 23241 ← см. A1
-   │     └─ отвод p[168] · 30 ← см. A3
-   └─ отвод p[73] · 0 ← A5 · p[42]
-      └─ отвод p[31] · 2 ← A15 · p[170] · сумма
-         ├─ отвод p[148] · 29 ← A2 · p[18]
-         │  └─ отвод p[10] · 493 ← см. A1
-         └─ отвод p[151] · 30 ← см. A2
-Выход R
-└─ кадр −1 ← Z6 · сумма
-   ├─ отвод p[69] · 0 ← см. A7
-   ├─ отвод p[55] · 0 ← см. A5
-   ├─ отвод p[86] · 0 ← см. B8
-   ├─ отвод p[83] · 0 ← B7 · p[60]
-   │  └─ отвод p[49] · 2 ← B19 · p[191] · сумма
-   │     ├─ отвод p[173] · 29 ← B4 · p[36]
-   │     │  └─ отвод p[25] · 21017 ← см. B2
-   │     └─ отвод p[174] · 30 ← см. B4
-   └─ отвод p[79] · 0 ← см. B6
-Ветвь Z3
-└─ отвод p[207] · 1 ← см. B19
-Ветвь Z2
-├─ отвод p[200] · 1 ← см. B18
-└─ отвод p[203] · 0 ← B17 · p[163]
-   └─ отвод p[150] · 1 ← B16 · p[153] · сумма
-      ├─ отвод p[133] · 357 ← B15 · p[145] · сумма
-      │  ├─ отвод p[133] · 357 ← ↩ B15
-      │  └─ отвод p[136] · 58 ← B14 · p[140] · сумма
-      │     ├─ отвод p[120] · 131 ← B13 · p[129] · сумма
-      │     │  ├─ отвод p[120] · 131 ← ↩ B13
-      │     │  └─ отвод p[123] · 19 ← см. B12
-      │     └─ отвод p[123] · 19 ← B12 · p[127] · сумма
-      │        ├─ отвод p[106] · 41 ← см. B11
-      │        └─ вход R
-      └─ отвод p[136] · 58 ← см. B14
-Ветвь Z1
-└─ отвод p[205] · 0 ← см. A17
-Ветвь Z0
-├─ отвод p[198] · 0 ← см. A16
-├─ отвод p[194] · 0 ← см. A15
-└─ отвод p[196] · 0 ← A14 · p[156]
-   └─ отвод p[138] · 1 ← A13 · p[143] · сумма
-      ├─ отвод p[125] · 503 ← A12 · p[134] · сумма
-      │  ├─ отвод p[125] · 503 ← ↩ A12
-      │  ├─ отвод p[112] · 188 ← A11 · p[121] · сумма
-      │  │  ├─ отвод p[112] · 188 ← ↩ A11
-      │  │  ├─ отвод p[99] · 59 ← A10 · p[107] · сумма
-      │  │  │  ├─ отвод p[99] · 59 ← ↩ A10
-      │  │  │  └─ вход L
-      │  │  └─ вход L
-      │  ├─ отвод p[99] · 59 ← см. A10
-      │  └─ вход L
-      ├─ отвод p[112] · 188 ← см. A11
-      ├─ отвод p[99] · 59 ← см. A10
-      └─ вход L
-Ветвь B11 · p[116]
-├─ отвод p[106] · 41 ← ↩ B11
-└─ вход R
+Signal tree at factory settings · from outputs to sources
+Echo. Two independent banks of circular delay lines with adjustable weights.
+Memory writes · A = 17, B = 19. Delays are in samples.
+Output L
+└─ frame −1 ← Z5 · sum
+   ├─ tap p[75] · 0 ← B8 · p[66]
+   │  └─ tap p[57] · 1 ← B1 · p[0]
+   │     └─ frame −1 ← Z4 · sum
+   │        ├─ tap p[187] · 29 ← B5 · p[44]
+   │        │  └─ tap p[33] · 1165 ← see B2
+   │        └─ tap p[188] · 30 ← see B5
+   ├─ tap p[65] · 0 ← B6 · p[52]
+   │  └─ tap p[41] · 2 ← B18 · p[177] · sum
+   │     ├─ tap p[159] · 29 ← B3 · p[28]
+   │     │  └─ tap p[17] · 741 ← B2 · p[20] · sum
+   │     │     ├─ tap p[5] · 1 ← see B1
+   │     │     ├─ frame −1 ← see Z3
+   │     │     ├─ frame −1 ← see Z2
+   │     │     └─ tap p[8] · 1 ← ↩ B2
+   │     └─ tap p[160] · 30 ← see B3
+   ├─ tap p[81] · 0 ← A7 · p[58]
+   │  └─ tap p[47] · 2 ← A17 · p[201] · sum
+   │     ├─ tap p[180] · 29 ← A4 · p[34]
+   │     │  └─ tap p[23] · 493 ← A1 · p[12] · sum
+   │     │     ├─ frame −1 ← see Z1
+   │     │     ├─ frame −1 ← see Z0
+   │     │     └─ tap p[3] · 1 ← ↩ A1
+   │     └─ tap p[182] · 30 ← see A4
+   ├─ tap p[77] · 0 ← A6 · p[50]
+   │  └─ tap p[39] · 2 ← A16 · p[184] · sum
+   │     ├─ tap p[166] · 29 ← A3 · p[26]
+   │     │  └─ tap p[15] · 23241 ← see A1
+   │     └─ tap p[168] · 30 ← see A3
+   └─ tap p[73] · 0 ← A5 · p[42]
+      └─ tap p[31] · 2 ← A15 · p[170] · sum
+         ├─ tap p[148] · 29 ← A2 · p[18]
+         │  └─ tap p[10] · 493 ← see A1
+         └─ tap p[151] · 30 ← see A2
+Output R
+└─ frame −1 ← Z6 · sum
+   ├─ tap p[69] · 0 ← see A7
+   ├─ tap p[55] · 0 ← see A5
+   ├─ tap p[86] · 0 ← see B8
+   ├─ tap p[83] · 0 ← B7 · p[60]
+   │  └─ tap p[49] · 2 ← B19 · p[191] · sum
+   │     ├─ tap p[173] · 29 ← B4 · p[36]
+   │     │  └─ tap p[25] · 21017 ← see B2
+   │     └─ tap p[174] · 30 ← see B4
+   └─ tap p[79] · 0 ← see B6
+Branch Z3
+└─ tap p[207] · 1 ← see B19
+Branch Z2
+├─ tap p[200] · 1 ← see B18
+└─ tap p[203] · 0 ← B17 · p[163]
+   └─ tap p[150] · 1 ← B16 · p[153] · sum
+      ├─ tap p[133] · 357 ← B15 · p[145] · sum
+      │  ├─ tap p[133] · 357 ← ↩ B15
+      │  └─ tap p[136] · 58 ← B14 · p[140] · sum
+      │     ├─ tap p[120] · 131 ← B13 · p[129] · sum
+      │     │  ├─ tap p[120] · 131 ← ↩ B13
+      │     │  └─ tap p[123] · 19 ← see B12
+      │     └─ tap p[123] · 19 ← B12 · p[127] · sum
+      │        ├─ tap p[106] · 41 ← see B11
+      │        └─ input R
+      └─ tap p[136] · 58 ← see B14
+Branch Z1
+└─ tap p[205] · 0 ← see A17
+Branch Z0
+├─ tap p[198] · 0 ← see A16
+├─ tap p[194] · 0 ← see A15
+└─ tap p[196] · 0 ← A14 · p[156]
+   └─ tap p[138] · 1 ← A13 · p[143] · sum
+      ├─ tap p[125] · 503 ← A12 · p[134] · sum
+      │  ├─ tap p[125] · 503 ← ↩ A12
+      │  ├─ tap p[112] · 188 ← A11 · p[121] · sum
+      │  │  ├─ tap p[112] · 188 ← ↩ A11
+      │  │  ├─ tap p[99] · 59 ← A10 · p[107] · sum
+      │  │  │  ├─ tap p[99] · 59 ← ↩ A10
+      │  │  │  └─ input L
+      │  │  └─ input L
+      │  ├─ tap p[99] · 59 ← see A10
+      │  └─ input L
+      ├─ tap p[112] · 188 ← see A11
+      ├─ tap p[99] · 59 ← see A10
+      └─ input L
+Branch B11 · p[116]
+├─ tap p[106] · 41 ← ↩ B11
+└─ input R
 )DSP"};
 
-// CHORUS · код и время от первого обновления до начала звука, в тактах.
+// CHORUS · control code and clock ticks from the first update to the start of audio.
 static constexpr EchoSpec chorus{12,3032616,3030389,3030389};
 static constexpr Model movement=[]{
     Model m{};
@@ -149,7 +149,7 @@ static constexpr Model movement=[]{
 
 static constexpr Options options{};
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr Field fields[]={
     {dial(26,0,99,38,"DIF DIFFUSION"), Graph, Network480, {
         {102, DiffuserGain, {}, 112},

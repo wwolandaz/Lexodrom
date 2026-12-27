@@ -1,7 +1,7 @@
 // 300L/studio2_5_6
-// Последовательная схема CC. Задержка в первой секции.
-// Один вызов вычисляет кадр n. В d.p лежат параметры, в d.s сохраняются межкадровые значения.
-// Файлы пресетов в presets/300L/
+// Cascade (CC). The first stage applies delay.
+// Each call processes frame n. d.p stores parameters and d.s carries state between frames.
+// Preset files in presets/300L/
 //   300-126.hpp
 #include "graph.hpp"
 namespace rg {

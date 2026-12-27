@@ -1,6 +1,6 @@
 #pragma once
 // 224X · 224-10 · 224X 10
-// Один пресет. Общая арифметика в algorithms/224X/vintage10.cpp.
+// Preset definition. Shared DSP code in algorithms/224X/vintage10.cpp.
 #include "factory_defaults.hpp"
 #include "bindings.hpp"
 
@@ -9,14 +9,14 @@ Stereo kernel_224X_vintage10(Dsp &,uint32_t,int,int);
 namespace p224_10 {
 
 static constexpr Patch dsp{kernel_224X_vintage10, "224X/vintage10", R"DSP(224X · 224X 10
-33139 Гц · входов 1 · выходов 2 · 62 коэффициентов и адресов
-Моно → сеть задержек → L/R · выход 16 бит
+33139 Hz · 1 input · 2 outputs · 62 coefficients and addresses
+Mono → delay network → L/R · 16-bit output
 
-Модуляция и контроллеры
-└─ Групповой сканер → фазы и смещения отводов
-Головок задержки · 8.
+Modulation and controllers
+└─ Group scanner → tap phases and offsets
+Delay heads · 8.
 
-Ключ   Диапазон      Старт    Обозначение на панели   Обработчик
+Key    Range         Default  Panel label             Handler
    0       0 … 255      134   F1                      Graph
    1       0 … 255       97   F2                      Graph
    2       0 … 255       34   F3                      Graph · Pickup224
@@ -24,80 +24,80 @@ static constexpr Patch dsp{kernel_224X_vintage10, "224X/vintage10", R"DSP(224X �
    4       0 … 255       87   F5                      Graph · Pickup224
    5       0 … 255        2   F6                      Controller
 
-Дерево сигнала при заводских настройках · от выхода к источникам
-Программа 10. Монофонический вход, раздельные выходы и кольцевая память. Ключи фейдеров приведены в файле пресета.
-Память · записей A = 27, B = 0. Задержки указаны в отсчётах.
-Выход L
-├─ отвод 3686 · 2927 ← A10 · 759 · сумма
-│  ├─ отвод 758 · 2 ← A7 · 756 · сумма
-│  │  ├─ отвод 253 · 2 ← A5 · 251 · сумма
-│  │  │  ├─ отвод 63 · 2 ← A3 · 61 · сумма
-│  │  │  │  ├─ отвод p[0] · 2 ← A1 · 16082 · сумма
-│  │  │  │  │  ├─ отвод 16083 · 1 ← ↩ A1
-│  │  │  │  │  └─ вход L
-│  │  │  │  └─ отвод 61 · 59 ← A2 · 2 · сумма
-│  │  │  │     ├─ отвод 61 · 59 ← ↩ A2
-│  │  │  │     └─ отвод p[0] · 2 ← см. A1
-│  │  │  └─ отвод 251 · 188 ← A4 · 63 · сумма
-│  │  │     ├─ отвод 251 · 188 ← ↩ A4
-│  │  │     └─ отвод 63 · 2 ← см. A3
-│  │  └─ отвод 756 · 503 ← A6 · 253 · сумма
-│  │     ├─ отвод 756 · 503 ← ↩ A6
-│  │     └─ отвод 253 · 2 ← см. A5
-│  └─ отвод 16081 · 1 ← A8 · 16080 · сумма
-│     ├─ отвод 16081 · 1 ← ↩ A8
-│     └─ отвод 3686 · 2927 ← ↩ A10
-├─ отвод p[25] · 2473 ← см. A10
-├─ отвод p[21] · 1931 ← см. A10
-├─ отвод 1611 · 852 ← см. A10
-├─ отвод 15530 · 550 ← A27 · 14980 · сумма
-│  ├─ отвод p[49] · 3131 ← A16 · 7015 · сумма
-│  │  ├─ отвод 16064 · 1 ← A26 · 16063 · сумма
-│  │  │  ├─ отвод 15706 · 1 ← A24 · 15705 · сумма
-│  │  │  │  ├─ отвод 15574 · 1 ← A22 · 15573 · сумма
-│  │  │  │  │  ├─ отвод p[35] · 2 ← см. A17
-│  │  │  │  │  └─ отвод 15573 · 41 ← см. A21
-│  │  │  │  └─ отвод 15705 · 131 ← A23 · 15574 · сумма
-│  │  │  │     ├─ отвод 15705 · 131 ← ↩ A23
-│  │  │  │     └─ отвод 15574 · 1 ← см. A22
-│  │  │  └─ отвод 16063 · 357 ← A25 · 15706 · сумма
-│  │  │     ├─ отвод 16063 · 357 ← ↩ A25
-│  │  │     └─ отвод 15706 · 1 ← см. A24
-│  │  └─ отвод 16073 · 1 ← A14 · 16072 · сумма
-│  │     ├─ отвод 16073 · 1 ← ↩ A14
-│  │     └─ отвод 10686 · 3671 ← ↩ A16
-│  ├─ отвод 9591 · 2576 ← см. A16
-│  ├─ отвод 8815 · 1800 ← см. A16
-│  ├─ отвод p[45] · 1006 ← см. A16
-│  ├─ отвод p[41] · 2789 ← A13 · 3689 · сумма
-│  │  ├─ отвод 758 · 2 ← см. A7
-│  │  └─ отвод 16069 · 1 ← A11 · 16068 · сумма
-│  │     ├─ отвод 16069 · 1 ← ↩ A11
-│  │     └─ отвод 7012 · 3323 ← ↩ A13
-│  ├─ отвод 5873 · 2184 ← см. A13
-│  ├─ отвод p[37] · 1009 ← см. A13
-│  └─ отвод 4164 · 475 ← см. A13
-└─ отвод 757 · 1 ← см. A7
-Выход R
-├─ отвод 14954 · 4265 ← A20 · 10689 · сумма
-│  ├─ отвод 16064 · 1 ← см. A26
-│  └─ отвод 16077 · 1 ← A18 · 16076 · сумма
-│     ├─ отвод 16077 · 1 ← ↩ A18
-│     └─ отвод 14661 · 3972 ← ↩ A20
-├─ отвод 14272 · 3583 ← см. A20
-├─ отвод p[58] · 2388 ← см. A20
-├─ отвод p[54] · 1424 ← см. A20
-├─ отвод 14981 · 1 ← см. A27
-└─ отвод 16064 · 1 ← см. A26
-Ветвь A17 · 24424
-├─ отвод 24425 · 1 ← ↩ A17
-└─ вход L
-Ветвь A21 · 15532
-├─ отвод 15573 · 41 ← ↩ A21
-└─ отвод p[35] · 2 ← см. A17
+Signal tree at factory settings · from outputs to sources
+Program 10. Mono input, separate outputs and a ring buffer. See the preset file for fader keys.
+Memory writes · A = 27, B = 0. Delays are in samples.
+Output L
+├─ tap 3686 · 2927 ← A10 · 759 · sum
+│  ├─ tap 758 · 2 ← A7 · 756 · sum
+│  │  ├─ tap 253 · 2 ← A5 · 251 · sum
+│  │  │  ├─ tap 63 · 2 ← A3 · 61 · sum
+│  │  │  │  ├─ tap p[0] · 2 ← A1 · 16082 · sum
+│  │  │  │  │  ├─ tap 16083 · 1 ← ↩ A1
+│  │  │  │  │  └─ input L
+│  │  │  │  └─ tap 61 · 59 ← A2 · 2 · sum
+│  │  │  │     ├─ tap 61 · 59 ← ↩ A2
+│  │  │  │     └─ tap p[0] · 2 ← see A1
+│  │  │  └─ tap 251 · 188 ← A4 · 63 · sum
+│  │  │     ├─ tap 251 · 188 ← ↩ A4
+│  │  │     └─ tap 63 · 2 ← see A3
+│  │  └─ tap 756 · 503 ← A6 · 253 · sum
+│  │     ├─ tap 756 · 503 ← ↩ A6
+│  │     └─ tap 253 · 2 ← see A5
+│  └─ tap 16081 · 1 ← A8 · 16080 · sum
+│     ├─ tap 16081 · 1 ← ↩ A8
+│     └─ tap 3686 · 2927 ← ↩ A10
+├─ tap p[25] · 2473 ← see A10
+├─ tap p[21] · 1931 ← see A10
+├─ tap 1611 · 852 ← see A10
+├─ tap 15530 · 550 ← A27 · 14980 · sum
+│  ├─ tap p[49] · 3131 ← A16 · 7015 · sum
+│  │  ├─ tap 16064 · 1 ← A26 · 16063 · sum
+│  │  │  ├─ tap 15706 · 1 ← A24 · 15705 · sum
+│  │  │  │  ├─ tap 15574 · 1 ← A22 · 15573 · sum
+│  │  │  │  │  ├─ tap p[35] · 2 ← see A17
+│  │  │  │  │  └─ tap 15573 · 41 ← see A21
+│  │  │  │  └─ tap 15705 · 131 ← A23 · 15574 · sum
+│  │  │  │     ├─ tap 15705 · 131 ← ↩ A23
+│  │  │  │     └─ tap 15574 · 1 ← see A22
+│  │  │  └─ tap 16063 · 357 ← A25 · 15706 · sum
+│  │  │     ├─ tap 16063 · 357 ← ↩ A25
+│  │  │     └─ tap 15706 · 1 ← see A24
+│  │  └─ tap 16073 · 1 ← A14 · 16072 · sum
+│  │     ├─ tap 16073 · 1 ← ↩ A14
+│  │     └─ tap 10686 · 3671 ← ↩ A16
+│  ├─ tap 9591 · 2576 ← see A16
+│  ├─ tap 8815 · 1800 ← see A16
+│  ├─ tap p[45] · 1006 ← see A16
+│  ├─ tap p[41] · 2789 ← A13 · 3689 · sum
+│  │  ├─ tap 758 · 2 ← see A7
+│  │  └─ tap 16069 · 1 ← A11 · 16068 · sum
+│  │     ├─ tap 16069 · 1 ← ↩ A11
+│  │     └─ tap 7012 · 3323 ← ↩ A13
+│  ├─ tap 5873 · 2184 ← see A13
+│  ├─ tap p[37] · 1009 ← see A13
+│  └─ tap 4164 · 475 ← see A13
+└─ tap 757 · 1 ← see A7
+Output R
+├─ tap 14954 · 4265 ← A20 · 10689 · sum
+│  ├─ tap 16064 · 1 ← see A26
+│  └─ tap 16077 · 1 ← A18 · 16076 · sum
+│     ├─ tap 16077 · 1 ← ↩ A18
+│     └─ tap 14661 · 3972 ← ↩ A20
+├─ tap 14272 · 3583 ← see A20
+├─ tap p[58] · 2388 ← see A20
+├─ tap p[54] · 1424 ← see A20
+├─ tap 14981 · 1 ← see A27
+└─ tap 16064 · 1 ← see A26
+Branch A17 · 24424
+├─ tap 24425 · 1 ← ↩ A17
+└─ input L
+Branch A21 · 15532
+├─ tap 15573 · 41 ← ↩ A21
+└─ tap p[35] · 2 ← see A17
 )DSP"};
 
-// Источники движения и их начальное состояние.
+// Modulation sources and their initial states.
 // Motion parameters in audio graph coordinates.
 // Clock costs for an isolated fader movement from recall.
 // Lower bound, poll, update, next poll, refresh and display.
@@ -194,7 +194,7 @@ static constexpr Options options=[] {
     return opts;
 }();
 
-// Управление: ключ, диапазон, старт, название, маршрут, роль, кривые.
+// Control fields — key, range, default, name, route, role and curves.
 static constexpr tone224::Route toneF3={43,true, 5772,16319,{
     {4,tone224::Direct}, {5,tone224::Complement}, {10,tone224::Direct}, {11,tone224::Complement}, {16,tone224::Direct}, {17,tone224::Complement}, {31,tone224::Direct}, {32,tone224::Complement}
 }};
@@ -223,7 +223,7 @@ static constexpr Preset description{
     dsp,nullptr,&panel,&movement,nullptr,nullptr,nullptr,0,nullptr,options
 };
 
-// Остаточные стартовые значения по индексам графа.
+// Preset-specific initial values by graph index.
 static const auto initial = factory::recall(description, factory::editable<62>, {}, {
     {0, 16084}, {1, 16}, {6, 22}, {7, 0}, {12, 21}, {13, 0},
     {18, 20}, {19, 0}, {21, 2690}, {23, 2691}, {25, 3232}, {27, 3233},
