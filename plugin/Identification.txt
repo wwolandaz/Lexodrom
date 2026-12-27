@@ -1,0 +1,4 @@
+Lexodrom is an independent project. It is not affiliated with, sponsored by or endorsed by Lexicon or HARMAN. References to Lexicon and its model names and numbers serve only to identify the original hardware.
+
+Lexodrom is free software licensed under GPL-3.0-only. See GPL-3.0.txt for the terms.
+Source code: https://github.com/wwolandaz/Lexodrom

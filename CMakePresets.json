@@ -1,0 +1,31 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "mac",
+      "displayName": "macOS Apple Silicon",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-mac",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0",
+        "CMAKE_OSX_ARCHITECTURES": "arm64"
+      }
+    },
+    {
+      "name": "win",
+      "displayName": "Windows x64 (MinGW-w64)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-win",
+      "toolchainFile": "${sourceDir}/cmake/mingw-x64.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "mac", "configurePreset": "mac", "jobs": 5 },
+    { "name": "win", "configurePreset": "win", "jobs": 4 }
+  ],
+  "testPresets": [
+    { "name": "mac", "configurePreset": "mac", "output": { "outputOnFailure": true } }
+  ]
+}

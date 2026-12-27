@@ -1,0 +1,16 @@
+#include "mix.hpp"
+namespace rg {
+#include "graphs/vintage01.inc"
+#include "graphs/vintage02.inc"
+#include "graphs/vintage03.inc"
+#include "graphs/vintage04.inc"
+#include "graphs/vintage05.inc"
+#include "graphs/vintage08.inc"
+#include "graphs/vintage0C.inc"
+#include "graphs/vintage10.inc"
+#include "graphs/vintage14.inc"
+#include "graphs/vintage20.inc"
+#include "graphs/vintage21.inc"
+#include "graphs/vintage24.inc"
+#include "graphs/vintage40.inc"
+}
