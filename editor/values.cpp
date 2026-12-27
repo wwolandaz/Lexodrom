@@ -23,6 +23,8 @@ string decimal(double v, int digits, bool trim) {
     return out;
 }
 int Editor::value(int k) const {
+    if (synced(k))
+        return resolved.ctl[k - Start];
     if (k == Program)
         return s.program;
     if (k == Bypass)
@@ -86,7 +88,7 @@ static constexpr int ratios[] = {10, 11, 12, 13, 14, 15, 16,  17,  18,  19,  20,
                                  50, 55, 60, 70, 80, 90, 100, 120, 150, 200, 300, 500};
 string Editor::label(int k, bool editing) const {
     if (synced(k))
-        return decimal(timing.ms) + " ms";
+        return decimal(timing.ms) + (editing ? "" : " ms");
     int v = value(k);
     auto unit = [&](string text, const char *u) { return editing ? text : text + u; };
     if (k >= Start)

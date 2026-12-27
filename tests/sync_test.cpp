@@ -22,7 +22,7 @@ int main() {
                         bool predelay = name.starts_with("PREDELAY") || name == "PDELAY" ||
                                         name.ends_with("PREDLY");
                         if (t.syncedPredelay(i) != (note && predelay)) {
-                            fprintf(stderr, "%s slot %d note %d lock mismatch\n", bank[p].id, i, note);
+                            fprintf(stderr, "%s slot %d note %d predelay routing mismatch\n", bank[p].id, i, note);
                             return 1;
                         }
                     }

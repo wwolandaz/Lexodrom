@@ -116,7 +116,7 @@ class Editor {
     bool tapEnabled() const;
     int value(int k) const;
     Spec range(int k) const;
-    void set(int k, int x, bool reset = false);
+    void set(int k, int x, bool explicitEdit = false);
     void refresh();
     void showPage(int);
     void begin(int);

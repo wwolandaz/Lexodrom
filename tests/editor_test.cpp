@@ -163,22 +163,43 @@ int main() {
     auto s = b.snapshot(b.selected());
     auto timing = resolve(s);
     REQUIRE(timing.syncedPredelay(5) && decimal(timing.ms) == "363.6" && s.ctl[5] == 181);
+    auto marker = [&](int y) {
+        using Pixels = relex::EditorPixels;
+        return e.paint()[Pixels::scale * (y * Pixels::pixelWidth + x)] & 0xffffff;
+    };
     click(x, 433);
-    REQUIRE(!e.typing());
+    REQUIRE(e.typing());
+    e.key(Key::Escape);
     e.down(x, 523);
-    e.move(x, 630);
+    e.move(x, 523);
+    REQUIRE(b.get(SyncNote) == 9 && b.get(pdl) == 12 && marker(523) == 0xffcc59);
+    e.move(x, 524);
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 179 && marker(525) == 0x86ffb0);
+    e.move(x, 533);
     e.up();
-    e.wheel(x, 530, 5, false);
-    REQUIRE(b.get(pdl) == 12);
+    REQUIRE(b.get(pdl) == 166);
+    b.set(SyncNote, 9);
+    e.poll();
+    e.wheel(x, 530, 1, false);
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 182);
+    b.set(SyncNote, 9);
     b.set(pdl, 181); // automation matches the native sync position
-    click(x, 523, true);
-    REQUIRE(b.get(pdl) == 181);
+    click(x, 523);
+    REQUIRE(b.get(SyncNote) == 9);
+    e.key(Key::Down);
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 180);
+    b.set(SyncNote, 9);
     click(faderX(4), 433);
     e.key(Key::Tab);
-    REQUIRE(e.typing());
-    type("-3");
-    REQUIRE(b.get(Input) == -30 && b.get(pdl) == 181);
-    b.set(pdl, 12);
+    REQUIRE(e.typing() && b.get(SyncNote) == 9);
+    type("362 ms"); // same native step, drop the fractional extension
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 181);
+    b.set(SyncNote, 9);
+    click(x, 523, true);
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 12);
+    b.set(SyncNote, 9);
+    enter(5, "24 ms"); // matches the stored manual setting
+    REQUIRE(b.get(SyncNote) == 0 && b.get(pdl) == 12);
     b.set(SyncNote, 4); // longer than the native 510 ms range
     s = b.snapshot(b.selected());
     timing = resolve(s);

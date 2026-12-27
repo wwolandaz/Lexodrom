@@ -177,13 +177,10 @@ int main() {
         click(view, 200, 129);
         type(view, "224 hall\r");
         CHECK(param(0) == 0);
-        auto manual = param(25);
         click(view, 646, 434);
+        CHECK(param(16) == 2);
         type(view, "31 ms\r");
-        CHECK(param(25) == manual);
-        set(16, 0);
-        click(view, 646, 434);
-        type(view, "31 ms\r");
+        CHECK(param(16) == 0);
         CHECK(fabs(param(25) - 7. / 255) < .00001);
         auto sendKey = [&](unsigned short code, NSEventModifierFlags mods = 0) {
             [view keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown

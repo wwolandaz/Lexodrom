@@ -108,12 +108,14 @@ int main(int argc, char **argv) {
         CHECK(!proc->process(d));
         wait(1.);
         capture(w, @"Sync.png");
-        click(w, 648, 431);
-        type(w, "50 ms\r");
         mouse(w, NSEventTypeLeftMouseDown, 648, 523);
-        mouse(w, NSEventTypeLeftMouseDragged, 648, 638);
-        mouse(w, NSEventTypeLeftMouseUp, 648, 638);
-        CHECK(std::abs(ctl->getParamNormalized(25) - 12. / 255) < 1e-6);
+        CHECK(std::abs(ctl->getParamNormalized(16) - 9. / 15) < 1e-6);
+        mouse(w, NSEventTypeLeftMouseDragged, 648, 533);
+        CHECK(ctl->getParamNormalized(16) == 0);
+        CHECK(std::abs(ctl->getParamNormalized(25) - 166. / 255) < 1e-6);
+        mouse(w, NSEventTypeLeftMouseUp, 648, 533);
+        wait(.8);
+        capture(w, @"Manual.png");
         click(w, 645, 126); // Large+Stage
         CHECK(!ctl->setParamNormalized(16, 3. / 15));
         for (int i = 0; i < 3; i++)

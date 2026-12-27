@@ -44,17 +44,19 @@ void Editor::refresh() {
                 focus = 0;
         }
         resolved = next.s;
-        timing = resolve(resolved);
-        // Host automation can take over a fader in the middle of a gesture.
-        if (input && synced(input->id)) {
+        auto nextTiming = resolve(resolved);
+        // Cancel an old manual gesture only when the host first takes control.
+        auto newlySynced = [&](int k) { return nextTiming.syncedPredelay(k - Start) && !synced(k); };
+        if (input && newlySynced(input->id)) {
             input.reset();
             if (drag.kind == Drag::Text)
                 drag = {};
         }
-        if (drag.kind == Drag::Control && synced(drag.k))
+        if (drag.kind == Drag::Control && newlySynced(drag.k))
             drag = {};
-        if (synced(focus))
+        if (newlySynced(focus))
             focus = 0;
+        timing = nextTiming;
         dirty = true;
         pending = 3;
         cancel = true;
@@ -83,16 +85,23 @@ bool Editor::poll() {
     }
     return dirty || meterDirty;
 }
-void Editor::set(int k, int x, bool reset) {
-    if (synced(k))
-        return;
+void Editor::set(int k, int x, bool explicitEdit) {
     auto r = range(k);
-    x = reset ? r.initial : clamp(x, r.lo, r.hi);
-    if (x == value(k))
+    // Some factory defaults are outside the manually adjustable range.
+    if (!explicitEdit || x != r.initial)
+        x = clamp(x, r.lo, r.hi);
+    const bool takeOver = synced(k);
+    // A click or a sub-step movement leaves Sync on. Typed values and resets
+    // can deliberately select the native step under a fractional delay.
+    if (x == value(k) && !(takeOver && explicitEdit))
         return;
     if (k >= Start)
         active = k - Start;
-    edit(k, x);
+    // Set the manual position first so turning Sync off cannot recall a stale delay.
+    if (!takeOver || x != s.ctl[k - Start])
+        edit(k, x);
+    if (takeOver)
+        edit(SyncNote, 0);
     refresh();
     dirty = true;
 }
@@ -216,8 +225,8 @@ bool Editor::finish(bool keep) {
             }
             int k = e.id;
             input.reset();
-            if (v && *v != value(k))
-                set(k, *v);
+            if (v)
+                set(k, *v, true);
         } else
             input.reset();
     }
@@ -233,10 +242,8 @@ void Editor::blur() {
 }
 int Editor::hit(int x, int y) const {
     for (int i = 0; i < 6 && page * 6 + i < preset().n; ++i)
-        if (track(i).contains(x, y)) {
-            int k = Start + page * 6 + i;
-            return synced(k) ? 0 : k;
-        }
+        if (track(i).contains(x, y))
+            return Start + page * 6 + i;
     for (int i = 1; i <= 9; ++i) {
         auto a = knobs[i];
         int dx = x - a.x, dy = y - a.y;
@@ -371,10 +378,7 @@ void Editor::down(int x, int y, bool twice, bool extend) {
     }
     for (int i = 0; i < 6 && page * 6 + i < preset().n; i++)
         if (field(i).contains(x, y)) {
-            int k = Start + page * 6 + i;
-            if (synced(k))
-                return;
-            begin(k);
+            begin(Start + page * 6 + i);
             drag = {Drag::Text, 1, x, y};
             return;
         }
@@ -389,7 +393,7 @@ void Editor::down(int x, int y, bool twice, bool extend) {
         return;
     focus = k;
     if (twice) {
-        set(k, 0, true);
+        set(k, range(k).initial, true);
         return;
     }
     if (k >= Start) {
@@ -542,8 +546,7 @@ bool Editor::key(Key k, bool shift, bool byWord) {
                 return true;
             vector<int> ids;
             for (int i = 0; i < 6 && page * 6 + i < preset().n; i++)
-                if (!synced(Start + page * 6 + i))
-                    ids.push_back(Start + page * 6 + i);
+                ids.push_back(Start + page * 6 + i);
             for (int i = 1; i <= (off() ? 6 : 9); i++)
                 ids.push_back(mapped(i));
             int j = int(find(ids.begin(), ids.end(), current) - ids.begin()) + (shift ? -1 : 1);
@@ -585,7 +588,7 @@ bool Editor::key(Key k, bool shift, bool byWord) {
         set(id, value(id) - (shift ? 10 : 1));
         break;
     case Key::Backspace:
-        set(id, 0, true);
+        set(id, r.initial, true);
         break;
     case Key::Home:
         set(id, r.lo);
