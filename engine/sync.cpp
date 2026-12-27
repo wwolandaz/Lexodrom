@@ -52,7 +52,7 @@ Timing resolve(Snapshot &s) {
     // Quantise native predelay down and put the fraction (and any excess)
     // on the send. Parallel paths share one extension.
     double common = ms;
-    bool pred = false;
+    uint64_t predelayMask = 0;
     for (int i = 0; i < p.n; i++) {
         auto c = p.c[i];
         double step;
@@ -71,13 +71,13 @@ Timing resolve(Snapshot &s) {
         }
         auto code = min(c.hi - c.lo, int(floor(ms / step)));
         s.ctl[i] = c.lo + code;
-        pred = true;
+        predelayMask |= uint64_t{1} << i;
         common = min(common, max(0., ms - code * step));
     }
     auto extend = [&](const char *kind, double gap) {
         // Same 384000-frame maximum as the Relex line, including at high rates.
         double delay = min(gap, 384000000. / s.hostHz);
-        return Timing{kind, ms - gap + delay, delay, 0, delay < gap};
+        return Timing{kind, ms - gap + delay, delay, 0, delay < gap, predelayMask};
     };
     // Use the graph for whole native steps. A split has an independent
     // second branch, so sync stays on the shared send with manual PDL bypassed.
@@ -87,9 +87,10 @@ Timing resolve(Snapshot &s) {
             const double step = r->stride * 1000. / p.hz;
             int code = split ? 0 : min(r->stop, int(floor(ms / step)));
             s.ctl[5] = code;
+            predelayMask |= uint64_t{1} << 5;
             return extend(split ? "SEND" : "PDL", max(0., ms - step * code));
         }
-    if (pred)
+    if (predelayMask)
         return extend("PDL", common);
     if (p.primary == SyncRoute::Bpm) {
         int bpm = clamp(int(lround(60000 / ms)), 64, 191);

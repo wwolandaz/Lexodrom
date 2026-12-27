@@ -73,6 +73,12 @@ struct Timing {
     double ms = 0, send = 0;
     int tap = 0;
     bool limit = false;
+    // Slots whose manual positions are replaced by tempo sync, even if the codes coincide.
+    uint64_t predelayMask = 0;
+    bool syncedPredelay(int slot) const {
+        static_assert(Slots <= 64);
+        return unsigned(slot) < Slots && (predelayMask & (uint64_t{1} << slot));
+    }
 };
 struct Snapshot {
     double bpm = 0, hostHz = 48000;

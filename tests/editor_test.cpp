@@ -148,6 +148,52 @@ int main() {
         e.poll();
         e.paint();
     }
+    // Large Hall: keep the manual position separate from tempo, including mid-edit changes.
+    constexpr int pdl = Start + 5;
+    int x = faderX(5);
+    b.set(Program, Default - 1);
+    b.set(SyncNote, 9);
+    enter(5, "24 ms"); // still editable while waiting for the first tempo
+    REQUIRE(b.get(pdl) == 12);
+    click(x, 433);
+    REQUIRE(e.typing() && e.paste("80"));
+    b.clock(110);
+    e.poll();
+    REQUIRE(!e.typing() && !e.key(Key::End));
+    auto s = b.snapshot(b.selected());
+    auto timing = resolve(s);
+    REQUIRE(timing.syncedPredelay(5) && decimal(timing.ms) == "363.6" && s.ctl[5] == 181);
+    click(x, 433);
+    REQUIRE(!e.typing());
+    e.down(x, 523);
+    e.move(x, 630);
+    e.up();
+    e.wheel(x, 530, 5, false);
+    REQUIRE(b.get(pdl) == 12);
+    b.set(pdl, 181); // automation matches the native sync position
+    click(x, 523, true);
+    REQUIRE(b.get(pdl) == 181);
+    click(faderX(4), 433);
+    e.key(Key::Tab);
+    REQUIRE(e.typing());
+    type("-3");
+    REQUIRE(b.get(Input) == -30 && b.get(pdl) == 181);
+    b.set(pdl, 12);
+    b.set(SyncNote, 4); // longer than the native 510 ms range
+    s = b.snapshot(b.selected());
+    timing = resolve(s);
+    REQUIRE(decimal(timing.ms) == "545.5" && s.ctl[5] == 255);
+    b.set(SyncNote, 0);
+    e.down(x, 634);
+    b.set(SyncNote, 9);
+    e.poll();
+    b.set(SyncNote, 0);
+    e.poll();
+    e.move(x, 475);
+    e.up();
+    REQUIRE(b.get(pdl) == 12);
+    enter(5, "64 ms");
+    REQUIRE(b.get(pdl) == 32);
     printf("%d programs, %d pages, %d controls min/max and reset, %d tap pairs, %d predelay codes, "
            "input and switching PASS\n",
            Count, pages, count, taps, delays);

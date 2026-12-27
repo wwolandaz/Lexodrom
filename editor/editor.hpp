@@ -81,6 +81,8 @@ class Editor {
     const Preset &preset() const { return bank[s.program]; }
 
     Timing timing{};
+    Snapshot resolved{};
+    bool synced(int k) const { return timing.syncedPredelay(k - Start); }
     relex::EditorPixels canvas;
     int zoom, page = 0, active = -1, focus = 0, hoverX = -1, hoverY = -1;
     bool dirty = true, meterDirty = true, overRing = false;

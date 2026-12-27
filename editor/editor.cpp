@@ -43,8 +43,18 @@ void Editor::refresh() {
             if (focus >= Threshold && focus <= CompRel)
                 focus = 0;
         }
-        auto resolved = next.s;
+        resolved = next.s;
         timing = resolve(resolved);
+        // Host automation can take over a fader in the middle of a gesture.
+        if (input && synced(input->id)) {
+            input.reset();
+            if (drag.kind == Drag::Text)
+                drag = {};
+        }
+        if (drag.kind == Drag::Control && synced(drag.k))
+            drag = {};
+        if (synced(focus))
+            focus = 0;
         dirty = true;
         pending = 3;
         cancel = true;
@@ -74,6 +84,8 @@ bool Editor::poll() {
     return dirty || meterDirty;
 }
 void Editor::set(int k, int x, bool reset) {
+    if (synced(k))
+        return;
     auto r = range(k);
     x = reset ? r.initial : clamp(x, r.lo, r.hi);
     if (x == value(k))
@@ -221,8 +233,10 @@ void Editor::blur() {
 }
 int Editor::hit(int x, int y) const {
     for (int i = 0; i < 6 && page * 6 + i < preset().n; ++i)
-        if (track(i).contains(x, y))
-            return Start + page * 6 + i;
+        if (track(i).contains(x, y)) {
+            int k = Start + page * 6 + i;
+            return synced(k) ? 0 : k;
+        }
     for (int i = 1; i <= 9; ++i) {
         auto a = knobs[i];
         int dx = x - a.x, dy = y - a.y;
@@ -357,7 +371,10 @@ void Editor::down(int x, int y, bool twice, bool extend) {
     }
     for (int i = 0; i < 6 && page * 6 + i < preset().n; i++)
         if (field(i).contains(x, y)) {
-            begin(Start + page * 6 + i);
+            int k = Start + page * 6 + i;
+            if (synced(k))
+                return;
+            begin(k);
             drag = {Drag::Text, 1, x, y};
             return;
         }
@@ -525,7 +542,8 @@ bool Editor::key(Key k, bool shift, bool byWord) {
                 return true;
             vector<int> ids;
             for (int i = 0; i < 6 && page * 6 + i < preset().n; i++)
-                ids.push_back(Start + page * 6 + i);
+                if (!synced(Start + page * 6 + i))
+                    ids.push_back(Start + page * 6 + i);
             for (int i = 1; i <= (off() ? 6 : 9); i++)
                 ids.push_back(mapped(i));
             int j = int(find(ids.begin(), ids.end(), current) - ids.begin()) + (shift ? -1 : 1);

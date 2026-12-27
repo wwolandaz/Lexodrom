@@ -85,6 +85,8 @@ static constexpr int ratios[] = {10, 11, 12, 13, 14, 15, 16,  17,  18,  19,  20,
                                  22, 23, 24, 25, 26, 28, 30,  32,  34,  37,  40,  45,
                                  50, 55, 60, 70, 80, 90, 100, 120, 150, 200, 300, 500};
 string Editor::label(int k, bool editing) const {
+    if (synced(k))
+        return decimal(timing.ms) + " ms";
     int v = value(k);
     auto unit = [&](string text, const char *u) { return editing ? text : text + u; };
     if (k >= Start)

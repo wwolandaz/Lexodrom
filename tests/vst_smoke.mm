@@ -102,6 +102,19 @@ int main(int argc, char **argv) {
         click(w, 648, 431);
         type(w, "24 ms\r");
         CHECK(std::abs(ctl->getParamNormalized(25) - 12. / 255) < 1e-6);
+        click(w, 600, 126); // Large Hall
+        ctx.tempo = 110;
+        CHECK(!ctl->setParamNormalized(16, 9. / 15)); // 1/4T
+        CHECK(!proc->process(d));
+        wait(1.);
+        capture(w, @"Sync.png");
+        click(w, 648, 431);
+        type(w, "50 ms\r");
+        mouse(w, NSEventTypeLeftMouseDown, 648, 523);
+        mouse(w, NSEventTypeLeftMouseDragged, 648, 638);
+        mouse(w, NSEventTypeLeftMouseUp, 648, 638);
+        CHECK(std::abs(ctl->getParamNormalized(25) - 12. / 255) < 1e-6);
+        click(w, 645, 126); // Large+Stage
         CHECK(!ctl->setParamNormalized(16, 3. / 15));
         for (int i = 0; i < 3; i++)
             click(w, 767, 580);

@@ -4,7 +4,7 @@ namespace lx {
 using namespace std;
 using Pixels = relex::EditorPixels;
 constexpr unsigned ink = 0x272924, green = 0x73ffa8, light = 0xb0ffcc, muted = 0x94c5a9,
-                   edge = 0x24965c, screen = 0x081c14;
+                   edge = 0x24965c, screen = 0x081c14, amber = 0xffcc59;
 static unsigned mixColor(unsigned a, unsigned b, double t) {
     unsigned c = 0;
     for (int i = 0; i < 24; i += 8)
@@ -143,7 +143,9 @@ void Editor::drawFaders() {
         } else
             c.text({x - 54, 396, 108, 22}, title, ink, fs, true, 1);
         glass(c, field(i));
-        drawInput(k, field(i), green, label(k).size() > 10 ? 11 : label(k).size() > 7 ? 13 : 16);
+        const bool locked = synced(k);
+        const auto length = label(k).size();
+        drawInput(k, field(i), locked ? amber : green, length > 10 ? 11 : length > 7 ? 13 : 16);
         for (int j = 0; j <= 10; j++) {
             int y = 475 + lround(16.7 * j), w = j % 2 ? 21 : 27;
             for (int sign : {-1, 1})
@@ -152,7 +154,9 @@ void Editor::drawFaders() {
         c.fill({x - 6, 472, 12, 173}, 0xbebbb2, 5);
         c.fill({x - 5, 473, 10, 171}, 0x0d0c0b, 4);
         c.fill({x - 1, 474, 5, 169}, 0x262523, 3);
-        int y = 642 - lround(167 * fraction(k, value(k)));
+        // The cap stops at the native limit. The readout includes the extra send delay.
+        int position = locked ? resolved.ctl[k - Start] : value(k);
+        int y = 642 - lround(167 * fraction(k, position));
         c.fill({x - 30, y - 14, 60, 38}, 0x9f9c94, 6);
         c.fill({x - 29, y - 13, 58, 34}, 0x56544f, 5);
         c.fill({x - 28, y - 18, 56, 36}, 0x100e0c, 5);
@@ -162,7 +166,7 @@ void Editor::drawFaders() {
             c.line(x - 23, y + h + 1, x + 23, y + h + 1, 0x504f49);
         }
         c.fill({x - 27, y - 5, 54, 10}, 0x11100f);
-        c.fill({x - 27, y - 1, 54, 3}, value(k) == a.initial ? 0xfffae7 : 0x86ffb0);
+        c.fill({x - 27, y - 1, 54, 3}, locked ? amber : position == a.initial ? 0xfffae7 : 0x86ffb0);
     }
     c.text({739, 395, 76, 24}, "PAGE", ink, 14, true, 1);
     glass(c, {742, 419, 70, 31});

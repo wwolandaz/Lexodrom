@@ -25,6 +25,8 @@ Press Enter to apply an edit or Esc to cancel. Tab and Shift+Tab apply the value
 
 The 224X, PCM70, 480L and 300L faders share the same readouts in the editor and in hosts that request AU or VST3 parameter strings. Enter a time such as `510 ms` or `0.51 s`, a frequency such as `2.862 kHz`, or a level such as `-12 dB`. Use the displayed names for switches and modes. PCM70 pitch accepts both `Db4` and `C#4`. Bare numbers use the editing scale, with frequencies in Hz.
 
+When Sync controls predelay, its readout and fader marker turn amber. The readout includes any extra delay beyond the fader's range. Turn Sync off to restore manual control and the stored value. Host automation continues to address the manual setting.
+
 The editor selects the nearest available setting. Several fader positions may share a readout. Re-entering that readout preserves the current setting. Reverb time and spread can depend on size and link mode. Controls with a unitless scale on the device keep that scale. The position stored in a project or automation lane stays the same.
 
 ## Build from source
