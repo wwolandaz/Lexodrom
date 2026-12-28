@@ -1,6 +1,7 @@
 """Arithmetic lowering for guarded 300L/480L kernels and mono 224X graphs."""
 
 import re
+from simplify import compact
 
 
 def shared(src, out, tag, rows):
@@ -56,6 +57,7 @@ def shared(src, out, tag, rows):
         lines = [f"bool check_{tag}(const int* p){{"]
     else:
         lines = [f"Stereo {kernel}{signature};", f"Stereo {fast}{signature}{{"]
+    assert body.endswith("}")
     origin = []
     mask = []
     for i, x, dyn in rows:
@@ -101,7 +103,8 @@ def shared(src, out, tag, rows):
     lines.extend(
         [
             "    int* __restrict a=d.a.data(); int* __restrict b=d.b.data();",
-            "    " + body,
+            compact(body.removesuffix("}")),
+            "}",
         ]
     )
     (out / (tag + ".inc")).write_text("\n".join(lines) + "\n")
@@ -199,7 +202,7 @@ def vintage(src, out):
 {decl};
 Stereo {new}{sig}{{
     if(unsigned(L)+32768u>=65536u) [[unlikely]] return {old}(d,n,L,R);
-{result}
+{compact(result)}
 }}
 """
         (out / (name + ".inc")).write_text(code)

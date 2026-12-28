@@ -37,9 +37,28 @@ Edit the scalar implementation in [engine/algorithms](../engine/algorithms). The
 ```sh
 python3 tools/generate.py
 python3 tools/generate.py --check
+python3 tests/test_simplify.py
 ```
 
 Each [layout](../tools/layouts) uses an asterisk for a variable word and a number for a checked constant. For 224X, the generator uses range analysis. It stops on unfamiliar expression structures. After a structural change, review the layout and the selection logic in [engine.cpp](../engine/engine.cpp). The repository includes the generated C++ so regular builds require no research files or generation step.
+
+After specialization, [simplify.py](../tools/simplify.py) folds fixed selectors and arithmetic, traces live values backwards from outputs and side effects, and inlines short expressions used once. The remaining temporary IDs match their scalar definitions. Gaps in the numbering are expected. A delay read must stay on its original side of a write even when the indices look different. A zero gain may still require accumulator clipping. The [generator tests](../tests/test_simplify.py) cover these cases.
+
+### Comparing two builds sample by sample
+
+The optional [render_bank](../tests/render_bank.cpp) target renders every preset twice at its native rate. One run uses factory settings. The other uses a fixed seed and changes controls between blocks. Both include a silent input tail and all output channels. Allow about 510 MiB per file. Run the first two commands on the reference build, then repeat them on the candidate with a different output filename.
+
+```sh
+cmake --build --preset mac --target render_bank
+build-mac/tests/render_bank build-mac/reference.raw
+# After editing the generator
+python3 tools/generate.py
+cmake --build --preset mac --target render_bank
+build-mac/tests/render_bank build-mac/candidate.raw
+cmp build-mac/reference.raw build-mac/candidate.raw
+```
+
+For a revision without the target, compile the same driver against that build's static library. Use the same machine byte order for both raw streams. Each row on standard error reports the preset, model, motion flags, output channels, frame count, edit count and number of nonzero sample values.
 
 ## Local testing
 

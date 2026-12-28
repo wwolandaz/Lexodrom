@@ -33,3 +33,7 @@ add_executable(factory_test factory_test.cpp)
 target_include_directories(factory_test PRIVATE ../engine/controllers)
 target_link_libraries(factory_test PRIVATE lexodrom)
 add_test(NAME factory COMMAND factory_test)
+
+# Optional cross-build, sample-by-sample regression stream.
+add_executable(render_bank EXCLUDE_FROM_ALL render_bank.cpp)
+target_link_libraries(render_bank PRIVATE lexodrom)

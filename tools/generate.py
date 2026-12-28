@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import re
 from lowering import shared, vintage
+from simplify import compact
 
 root = Path(__file__).resolve().parents[1] / "engine"
 graphs = root / "algorithms"
@@ -21,6 +22,9 @@ def pcm(src, out, tag, rows):
 
     name = "common" + "".join(part.capitalize() for part in tag.split("_"))
     source = re.sub(r"d\.p\[(\d+)\]", fold, src).replace("kernel_PCM70_" + tag, name)
+    header, body = source.split("){\n", 1)
+    assert body.rstrip().endswith("}\n}")
+    source = header + "){\n" + compact(body.rstrip()[:-3]) + "\n}\n}\n"
     hall = tag == "hall"
     (out / ("shared.cpp" if hall else tag + ".cpp")).write_text(source)
     with (out / ("layout.inc" if hall else tag + ".inc")).open("w") as f:
