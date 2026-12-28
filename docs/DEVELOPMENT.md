@@ -60,6 +60,21 @@ cmp build-mac/reference.raw build-mac/candidate.raw
 
 For a revision without the target, compile the same driver against that build's static library. Use the same machine byte order for both raw streams. Each row on standard error reports the preset, model, motion flags, output channels, frame count, edit count and number of nonzero sample values.
 
+### Measuring render time
+
+Build the optional [benchmark](../tests/bench.cpp) on a quiet machine. The default sweep uses the first program of each graph. The final argument can select the whole bank or one program.
+
+```sh
+cmake --build --preset mac --target bench
+build-mac/tests/bench 48000
+build-mac/tests/bench 44100 0 5 32768 all
+build-mac/tests/bench 96000 2 7 65536 480-2
+```
+
+The arguments are host rate, quality (0 Live, 1 High, 2 Studio), rounds, frames per round (a multiple of 128) and optional selection. Each timing is the median after a 4,096-frame warmup. Initialization, preset loading and the UI are excluded. `native_ns` measures one frame through the native DSP API. `host_ns` measures one host frame through the complete Core path including analog processing, rate conversion and mixing. The clocks may differ. `percent` estimates the fraction of a single CPU core in percent at the selected host rate. The final-block checksum is a quick comparison for identical arguments. For exact output checks run the [block-size regression](../tests/resampling_test.cpp) and the plug-in tests.
+
+On Apple Silicon the stereo resampler can compute up to four output phases in parallel within each eight-frame group. Each phase accumulates its own taps in order. Startup, quality transitions and short remainders keep the one-frame path. The same clocks, coefficient banks and latency calculation serve both paths.
+
 ## Local testing
 
 Pass `-DLEXODROM_STRICT=ON` when configuring CMake to treat warnings in the engine and editor as errors. Vendor SDKs have separate warning settings.

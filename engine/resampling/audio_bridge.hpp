@@ -84,12 +84,45 @@ public:
         frame_channels(l,r,out,[&](float a,float b,float (&samples)[2]){engine(a,b,samples[0],samples[1]);});
         out_l=out[0];out_r=out[1];
     }
+    // One host block can yield a different number of native samples on
+    // successive calls. Bound both conversions before touching either clock.
+    static constexpr unsigned nativeCapacity=16, hostCapacity=32;
     bool canBatch() const{
+#if defined(__aarch64__) && defined(__ARM_NEON)
+        const auto native=input.blockLimit(8);
+        if(native && native<=nativeCapacity){
+            const auto host=output.blockLimit(unsigned(native));
+            return host && host<=hostCapacity && write-read<=capacity-hostCapacity;
+        }
+#endif
         return (engine_dac==Dac::Relex480 || engine_dac==Dac::Relex300)
                && write==read && input.equalRate() && output.equalRate();
     }
     template<class Engine> void batch(float (&buf)[8][2],Engine engine){
-        for(auto& f:buf)board.input(f[0],f[1]);
+        if(hybrid_board() || engine_dac==Dac::Relex300)
+            for(auto& f:buf)board.input(f[0],f[1]);
+#if defined(__aarch64__) && defined(__ARM_NEON)
+        if(!input.equalRate()) {
+            float native[nativeCapacity][2],ready[hostCapacity][2];
+            const unsigned n=input.filterBlock(buf,8,native);
+            for(unsigned j=0;j<n;++j)
+                engine(native[j][0],native[j][1],native[j][0],native[j][1]);
+            const unsigned frames=output.filterBlock(native,n,ready);
+            for(unsigned j=0;j<frames;++j){
+                std::memcpy(queue[write%capacity],ready[j],sizeof(ready[j]));
+                ++write;
+            }
+            // After N host frames the reciprocal clocks have produced
+            // ceil(ceil(N*r)/r) >= N frames. Keep extra frames for the next
+            // block, including a possible scalar tail in this callback.
+            for(auto &f:buf) {
+                std::memcpy(f,queue[read%capacity],sizeof(f));
+                ++read;
+                if(hybrid_board())board.output(f[0],f[1]);
+            }
+            return;
+        }
+#endif
         input.filter8(buf);
         for(auto& f:buf)engine(f[0],f[1],f[0],f[1]);
         output.filter8(buf);

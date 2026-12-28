@@ -23,7 +23,7 @@ endif()
 add_executable(text_test text_test.cpp)
 target_link_libraries(text_test PRIVATE editor)
 add_test(NAME text_input COMMAND text_test)
-foreach(test sync_test state_test units_test)
+foreach(test sync_test state_test units_test resampling_test)
   add_executable(${test} "${test}.cpp")
   target_link_libraries(${test} PRIVATE lexodrom)
   add_test(NAME ${test} COMMAND ${test})
@@ -37,3 +37,7 @@ add_test(NAME factory COMMAND factory_test)
 # Optional cross-build, sample-by-sample regression stream.
 add_executable(render_bank EXCLUDE_FROM_ALL render_bank.cpp)
 target_link_libraries(render_bank PRIVATE lexodrom)
+
+# Manual wall-clock measurements, deliberately excluded from CTest.
+add_executable(bench EXCLUDE_FROM_ALL bench.cpp)
+target_link_libraries(bench PRIVATE lexodrom)

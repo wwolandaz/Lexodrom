@@ -181,6 +181,77 @@ public:
         std::memcpy(buf+4,&c,sizeof(c));
         std::memcpy(buf+6,&d,sizeof(d));
     }
+#if defined(__aarch64__) && defined(__ARM_NEON)
+    // The two converters have reciprocal clocks. Keep the equal-rate filter8
+    // path, and let push_channels handle startup and quality transitions.
+    uint64_t blockLimit(unsigned size) const {
+        if(transition || step==denominator || count<uint64_t(taps))return 0;
+        // ceil(size * out / in) bounds every starting phase.
+        return (size*denominator + step-1)/step;
+    }
+    unsigned filterBlock(const float (*src)[2],unsigned size,float (*dst)[2]) {
+        // Writing the whole input block cannot overwrite an outstanding tap.
+        static_assert(history >= max_taps + 16);
+        for(unsigned i=0;i<size;++i) {
+            vst1_f32(samples[count%history],vld1_f32(src[i]));
+            ++count;
+        }
+        return exact ? grouped<true>(dst) : grouped<false>(dst);
+    }
+private:
+    struct Phase {
+        unsigned row;
+        const float *weights;
+        float mix;
+    };
+    // Keep a separate stereo sum for each phase. Parallelize over output
+    // frames, never over taps: changing the addition order changes the audio.
+    template<bool packed, unsigned lanes>
+    void convolve(const Phase *phase, float (*dst)[2]) const {
+        float32x2_t sum[lanes]{};
+        for(int j=0;j<taps;++j) {
+#if defined(__clang__)
+#pragma clang loop unroll(full)
+#endif
+            for(unsigned k=0;k<lanes;++k) {
+                const auto &p=phase[k];
+                float weight=p.weights[j];
+                if constexpr(!packed)
+                    weight=interpolate(weight,p.weights[j+taps],p.mix);
+                sum[k]+=vld1_f32(samples[(p.row-j)%history])*weight;
+            }
+        }
+        for(unsigned k=0;k<lanes;++k)vst1_f32(dst[k],sum[k]);
+    }
+    template<bool packed>
+    unsigned grouped(float (*dst)[2]) {
+        unsigned produced=0;
+        while(position<count) {
+            Phase phase[4];
+            unsigned lanes=0;
+            do {
+                auto &p=phase[lanes++];
+                p.row=unsigned(position);
+                if constexpr(packed) p.weights=table[fraction];
+                else {
+                    const auto g=grid_phase(fraction);
+                    p.weights=table[g.index];
+                    p.mix=g.mix;
+                }
+                advance_phase();
+            } while(lanes<4 && position<count);
+            switch(lanes) {
+                case 1: convolve<packed,1>(phase,dst+produced); break;
+                case 2: convolve<packed,2>(phase,dst+produced); break;
+                case 3: convolve<packed,3>(phase,dst+produced); break;
+                case 4: convolve<packed,4>(phase,dst+produced); break;
+            }
+            produced+=lanes;
+        }
+        return produced;
+    }
+public:
+#endif
     void reset(){transition=0;std::memset(samples,0,sizeof(samples));count=0;position=0;fraction=0;}
     template<unsigned channels,class Sink> void push_channels(const float (&frame)[channels],Sink sink) {
         static_assert(channels==2 || channels==4, "two stereo pairs maximum");
