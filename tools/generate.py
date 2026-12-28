@@ -1,18 +1,19 @@
-"""Regenerate the guarded DSP variants from the scalar graphs. Python 3.9+."""
+"""Generate scalar and guarded DSP kernels from the .dsp graphs. Python 3.9+."""
 
 import argparse
 from pathlib import Path
 import tempfile
 import re
+from graph import Graph
 from lowering import shared, vintage
 from simplify import compact
 
 root = Path(__file__).resolve().parents[1] / "engine"
 graphs = root / "algorithms"
-target = root / "optimized"
 
 
-def pcm(src, out, tag, rows):
+def pcm(graph, out, tag, rows):
+    src = graph.body()
     indices = set(map(int, re.findall(r"d\.p\[(\d+)\]", src)))
     assert indices == set(range(len(rows))), tag
 
@@ -21,10 +22,15 @@ def pcm(src, out, tag, rows):
         return m[0] if live else f"({value})"
 
     name = "common" + "".join(part.capitalize() for part in tag.split("_"))
-    source = re.sub(r"d\.p\[(\d+)\]", fold, src).replace("kernel_PCM70_" + tag, name)
-    header, body = source.split("){\n", 1)
-    assert body.rstrip().endswith("}\n}")
-    source = header + "){\n" + compact(body.rstrip()[:-3]) + "\n}\n}\n"
+    body = re.sub(r"d\.p\[(\d+)\]", fold, src)
+    source = f"""// Generated from PCM70/{tag}.dsp by tools/generate.py.
+#include "graph.hpp"
+namespace rg {{
+Stereo {name}(Dsp &d, uint32_t n, int L, int /*mono*/) {{
+{graph.readable(compact(body))}
+}}
+}} // namespace rg
+"""
     hall = tag == "hall"
     (out / ("shared.cpp" if hall else tag + ".cpp")).write_text(source)
     with (out / ("layout.inc" if hall else tag + ".inc")).open("w") as f:
@@ -43,16 +49,23 @@ def pcm(src, out, tag, rows):
             print("};", file=f)
 
 
-def generate(out):
+def generate(folder):
+    out = folder / "optimized"
     for path in ("pcm70/hall", "pcm70/reverb", "pcm70/delay", "shared", "224x/graphs"):
         (out / path).mkdir(parents=True, exist_ok=True)
     layouts = ["// Generated from tools/layouts. X marks an editable graph position.",
                "namespace rg::factory {", "inline constexpr int X = unset;"]
-    vintage(graphs / "224X", out / "224x/graphs")
+    mono = ['#include "mix.hpp"', "namespace rg {"]
     includes = ['#include "arithmetic.hpp"', "namespace rg {"]
-    for src in sorted(graphs.glob("*/*.cpp")):
+    for src in sorted(graphs.glob("*/*.dsp")):
         model, name = src.parent.name, src.stem
+        scalar = folder / "algorithms" / model / (name + ".cpp")
+        scalar.parent.mkdir(parents=True, exist_ok=True)
         if model == "224X":
+            graph = Graph(src, 2112)
+            scalar.write_text(graph.scalar())
+            vintage(graph, out / "224x/graphs")
+            mono.append(f'#include "graphs/{name}.inc"')
             continue
         tag = name if model == "PCM70" else model + "_" + name
         # Each layout word is either a guarded constant or a live parameter (*).
@@ -66,6 +79,8 @@ def generate(out):
             layouts.append("    " + ", ".join(
                 "X" if live else str(x) for _, x, live in rows[i : i + 16]) + ",")
         layouts.append("};")
+        graph = Graph(src, len(rows))
+        scalar.write_text(graph.scalar())
         if model == "PCM70":
             group = (
                 "hall"
@@ -74,10 +89,11 @@ def generate(out):
                 if name in ("chamber", "plate")
                 else "delay"
             )
-            pcm(src.read_text(), out / "pcm70" / group, tag, rows)
+            pcm(graph, out / "pcm70" / group, tag, rows)
         else:
-            shared(src.read_text(), out / "shared", tag, rows)
+            shared(graph, out / "shared", rows)
             includes.append(f'#include "{tag}.inc"')
+    (out / "224x/kernels.cpp").write_text("\n".join(mono + ["}"]) + "\n")
     layouts.append("} // namespace rg::factory")
     (out / "factory_layouts.inc").write_text("\n".join(layouts) + "\n")
     (out / "shared/kernels.cpp").write_text("\n".join(includes + ["}"]) + "\n")
@@ -95,12 +111,13 @@ def main():
         files = {p.relative_to(out) for p in out.rglob("*") if p.is_file()}
         manual = {"dispatch.cpp", "routes.cpp", "delay_routes.cpp"}
         stale = {
-            p.relative_to(target) for p in target.rglob("*")
+            p.relative_to(root) for category in ("optimized", "algorithms")
+            for p in (root / category).rglob("*")
             if p.suffix in {".inc", ".cpp"} and p.name not in manual
         } - files
         changed = []
         for f in sorted(files):
-            dest = target / f
+            dest = root / f
             if not dest.exists() or dest.read_bytes() != (out / f).read_bytes():
                 changed.append(str(f))
                 if not args.check:

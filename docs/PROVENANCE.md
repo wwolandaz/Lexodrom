@@ -9,7 +9,7 @@ Lexodrom grew out of work on Relex. Reconstruction used published circuit diagra
 | 480L | Observing paired DSP operations and controller updates in Relex helped recover the delay networks, envelope timing and moving taps. |
 | 300L | WCS analysis across the factory programs helped identify shared topologies, mixer routing and two-machine configurations. |
 
-The C++ implementation groups arithmetic into [shared graphs](../engine/algorithms). It preserves the order of dependent memory accesses, including reads and writes that may address the same location. The [optimized kernels](../engine/optimized) specialize these graphs using fixed operands and checks on editable positions. Their generator takes C++ graphs and [layouts](../tools/layouts) as input.
+The C++ implementation groups arithmetic into [shared graphs](../engine/algorithms). It preserves the order of dependent memory accesses, including reads and writes that may address the same location. The [optimized kernels](../engine/optimized) specialize these graphs using fixed operands and checks on editable positions. The generator takes [signal descriptions](../engine/algorithms/README.md) and [layouts](../tools/layouts) as input and emits both C++ implementations.
 
 Each [preset description](PRESETS.md) contains the controls, signal tree and modulation settings for one program. [Factory recall](../engine/controllers/factory.cpp) uses controller formulas, curves, graph constants, shared starting values and individual calibrations. The bank includes settings derived from the earlier program analysis. The [factory recall notes](FACTORY.md) give a breakdown.
 

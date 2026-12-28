@@ -29,7 +29,7 @@ class GraphTests(unittest.TestCase):
             const int v1=Dsp::clip18(v0);
             if((0)&&(v1<-131072||v1>131071))d.overload=true;
         """)
-        self.assertEqual(result.count("d.overload"), 1)
+        self.assertEqual(result.count("d.monitor18"), 1)
         self.assertIn("L * 4", result)
         self.assertNotIn("clip18", result)
 
@@ -96,10 +96,9 @@ class GraphTests(unittest.TestCase):
 
     def test_output_precedes_state_update(self):
         result = compact("""
-            int out[4]{};
-            out[0]=s[2];out[1]=s[3];
+            const Stereo out{s[2], s[3]};
             s[2]=R;
-            return {out[0],out[1],out[2],out[3]};
+            return out;
         """)
         self.assertLess(result.index("const Stereo out{s[2], s[3]}"), result.index("s[2] = R"))
 

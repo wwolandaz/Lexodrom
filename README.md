@@ -61,7 +61,7 @@ Copy the entire `build-win/plugins/Lexodrom.vst3` directory to the Windows VST3 
 - [Preset index](docs/PRESETS.md) links each program to its signal tree, controls, modulation data and shared algorithm.
 - [DSP graphs](engine/algorithms) implement the fixed-point audio processing. [Controllers](engine/controllers) update parameters and modulation. [Factory recall](engine/controllers/factory.cpp) calculates the starting state.
 - [Editor](editor), [plug-in wrappers](plugin) and [tests](tests) cover the interface, host integration and regression checks.
-- After editing a scalar graph, run `python3 tools/generate.py` and `python3 tools/generate.py --check` with Python 3.9 or newer. The build itself does not require Python.
+- After editing a [`.dsp` graph](engine/algorithms/README.md), run `python3 tools/generate.py` and `python3 tools/generate.py --check` with Python 3.9 or newer. The build itself does not require Python.
 
 See the [developer guide](docs/DEVELOPMENT.md) for the source map, control updates, session compatibility and host tests. The [factory recall guide](docs/FACTORY.md) explains how presets get their initial DSP state.
 

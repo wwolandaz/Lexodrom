@@ -24,6 +24,13 @@ struct Dsp {
     }
     bool invalid[22]{}, missing[2][65536]{}, invalidate = false;
     bool overload = false;
+    static int route(int index, int first, int second, int third, int other) {
+        return index == 0 ? first : index == 1 ? second : index == 2 ? third : other;
+    }
+    void monitor18(int value) {
+        if (value < -131072 || value > 131071)
+            overload = true;
+    }
     static int clip18(int x) { return std::clamp(x, -131072, 131071); }
     static int mac18(int x, int gain, int scale, int acc) {
         const int v = x * gain;

@@ -4,27 +4,14 @@ import re
 from simplify import compact
 
 
-def shared(src, out, tag, rows):
-    name = tag.replace("_", "/", 1)
-    model, algorithm = name.split("/")
+def shared(graph, out, rows):
+    tag = graph.tag
+    model, algorithm = tag.split("_", 1)
     n = len(rows)
     kernel = "kernel_" + tag
     fast = "fast_" + tag
     signature = "(Dsp &d,uint32_t n,int L,int R)"
-    split = "Stereo " + kernel + signature + "{"
-    assert src.count(split) == 1
-    body = src.split(split)[1].rstrip().removesuffix("}").strip()
-    # The normal Lexodrom engine has no missing-input injector. This diagnostic
-    # pass propagates only false bits from the zero-initialized invalidity map.
-    if name == "480L/plate":
-        assert (
-            "const bool z0=" in body
-            and "std::copy_n(invalid,22,d.invalid);" in body
-        )
-        body = body.split("std::copy_n(invalid,22,d.invalid);")[1].replace(
-            "return {muteL?0:out.left,muteR?0:out.right};", "return out;"
-        )
-        assert "invalid" not in body and "mute" not in body
+    body = graph.body()
     gains = set(
         map(int, re.findall(r"Dsp::mac(?:18|20)\([^,]+,(?:d\.)?p\[(\d+)\]", body))
     )
@@ -57,7 +44,6 @@ def shared(src, out, tag, rows):
         lines = [f"bool check_{tag}(const int* p){{"]
     else:
         lines = [f"Stereo {kernel}{signature};", f"Stereo {fast}{signature}{{"]
-    assert body.endswith("}")
     origin = []
     mask = []
     for i, x, dyn in rows:
@@ -103,7 +89,7 @@ def shared(src, out, tag, rows):
     lines.extend(
         [
             "    int* __restrict a=d.a.data(); int* __restrict b=d.b.data();",
-            compact(body.removesuffix("}")),
+            graph.readable(compact(body)),
             "}",
         ]
     )
@@ -178,33 +164,24 @@ def transform(body):
                 + "const auto &p=d.p; int* __restrict a=d.a.data();"
             )
         else:
-            assert not s or s.startswith(("int out[", "out[", "return {")), s
+            assert not s or s.startswith(("const Stereo out{", "return out;")), s
         lines.append(line)
     assert dynamic + fixed == body.count("Dsp::mix16") and stores > 0
     return "\n".join(lines), (fixed, dynamic, omitted, stores)
 
 
-def vintage(src, out):
-    inc = ['#include "mix.hpp"', "namespace rg {"]
-    for file in sorted(src.glob("*.cpp")):
-        name = file.stem
-        old = f"kernel_224X_{name}"
-        new = f"fast_224X_{name}"
-        sig = "(Dsp &d,uint32_t n,int L,int R)"
-        decl = f"Stereo {old}{sig}"
-        text = file.read_text().replace("int /*mono*/", "int R")
-        body = text.split(decl + "{")[1].rstrip()
-        assert body.endswith("}\n}")
-        result, stats = transform(body[:-3])
-        # A wide public API input may overflow old intermediate products.
-        # Keep its exact legacy semantics. All writes still narrow by >>3.
-        code = f"""// 224X {name} · generated from {file.name}
-{decl};
-Stereo {new}{sig}{{
+def vintage(graph, out):
+    name = graph.tag.split("_", 1)[1]
+    old = "kernel_" + graph.tag
+    new = "fast_" + graph.tag
+    result, stats = transform(graph.body())
+    # A wide public API input may overflow intermediate products.
+    # Keep the exact scalar semantics. All writes still narrow by >>3.
+    code = f"""// 224X {name} · generated from {name}.dsp
+Stereo {old}(Dsp &d,uint32_t n,int L,int R);
+Stereo {new}(Dsp &d,uint32_t n,int L,int R){{
     if(unsigned(L)+32768u>=65536u) [[unlikely]] return {old}(d,n,L,R);
-{compact(result)}
+{graph.readable(compact(result))}
 }}
 """
-        (out / (name + ".inc")).write_text(code)
-        inc.append(f'#include "graphs/{name}.inc"')
-    (out.parent / "kernels.cpp").write_text("\n".join(inc + ["}"]) + "\n")
+    (out / (name + ".inc")).write_text(code)

@@ -2,7 +2,7 @@
 
 Only the small expression language emitted by the graph generators is pure.
 Treat every other statement as an ordering barrier, including writes through
-different indices of a delay line. Keep the original IDs for scalar cross-checks.
+different indices of a delay line. Keep signal IDs until the final naming pass.
 """
 
 from collections import Counter
@@ -17,9 +17,10 @@ RING = rf"(?:d\.)?[ab]\[\(n[+-](?:\d+|{PARAM})\)&\d+\]"
 ATOM = re.compile(rf"(?:[LR]|gain|{STATE}|{PARAM}|{RING})")
 STORE = re.compile(rf"({STATE})=(\w+);")
 SELECT = re.compile(r"(-?\d+|(?:d\.)?p\[\d+\])(?:==(\d+))?\?(.+?)(?<!:):(?!:)(.+)")
-CALL = re.compile(r"(Dsp::clip18|Dsp::mac20|fast422::mac18|fast423::mix|"
+ROUTE = re.compile(r"(d\.p\[\d+\])==0\?([^:]+):\1==1\?([^:]+):\1==2\?([^:]+):(.+)")
+CALL = re.compile(r"(Dsp::clip18|Dsp::mix16|Dsp::mac18|Dsp::mac20|fast422::mac18|fast423::mix|"
                   r"fast423::fixed<(-?\d+),(?:true|false)>)\((.+)\)")
-OVERLOAD = re.compile(r"if\(\((v\d+)<-131072\|\|\1>131071\)\)d.overload=true;")
+OVERLOAD = re.compile(r"if\((?:(d\.p\[\d+\])&&)?\((v\d+)<-131072\|\|\2>131071\)\)d.overload=true;")
 
 
 def arithmetic(a, op, b):
@@ -53,6 +54,8 @@ def simplify(expr, bounded):
         return expr
     if expr.startswith("(") and expr.endswith(")"):
         return simplify(expr[1:-1], bounded)
+    if match := ROUTE.fullmatch(expr):
+        return "Dsp::route(" + ", ".join(simplify(x, bounded) for x in match.groups()) + ")"
     if match := SELECT.fullmatch(expr):
         flag, test, yes, no = match.groups()
         if NUMBER.fullmatch(flag):
@@ -110,7 +113,8 @@ def specialize(body):
             continue
         line = line.removeprefix("if((1))").replace("if((1)&&", "if(")
         if check := OVERLOAD.fullmatch(line):
-            v = aliases.get(check[1], check[1])
+            gate, name = check.groups()
+            v = aliases.get(name, name)
             if bounded.get(v, 32) <= 18:
                 continue
             if NUMBER.fullmatch(v):
@@ -118,7 +122,9 @@ def specialize(body):
                     continue
                 line = "d.overload = true;"
             else:
-                line = f"if ({v} < -131072 || {v} > 131071) d.overload = true;"
+                line = f"d.monitor18({v});"
+            if gate:
+                line = f"if ({gate}) {line}"
         if decl := DECL.fullmatch(line):
             name, rhs = decl.groups()
             rhs = TEMP.sub(lambda m: aliases.get(m[0], m[0]), rhs)
@@ -152,30 +158,11 @@ def specialize(body):
             yield None, line
 
 
-def outputs(body):
-    """Capture all output lanes together, before updating next-frame state."""
-    if "int out[4]{};" not in body:
-        return body
-    body = body.replace("int out[4]{};", "")
-    tail = "return {out[0],out[1],out[2],out[3]};"
-    assert body.rstrip().endswith(tail)
-    body = body.rstrip().removesuffix(tail)
-    group = re.search(r"(?:out\[\d\]=[^;]+;\s*)+", body)
-    assert group and body.count("out[") == group[0].count("out[")
-    fields = re.findall(r"out\[(\d)\]=([^;]+);", group[0])
-    assert [int(i) for i, _ in fields] in ([0, 1], [0, 1, 2, 3])
-    values = ", ".join(v for _, v in fields)
-    prefix, rest = body[:group.start()], body[group.end():].strip()
-    if not rest:
-        return prefix + "return {" + values + "};"
-    return prefix + "const Stereo out{" + values + "};\n" + rest + "\nreturn out;"
-
-
 def compact(body):
     """Trace uses backwards from effects, then inline short single-use expressions."""
     uses = Counter()
     live = []
-    for name, text in reversed(list(specialize(outputs(body)))):
+    for name, text in reversed(list(specialize(body))):
         if name and not uses[name]:
             continue
         uses.update(TEMP.findall(text))

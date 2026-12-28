@@ -32,17 +32,17 @@ The [legacy map](../engine/bank/legacy.inc) preserves the 299 × 49 LXD5 slots u
 
 ## Changing a DSP graph
 
-Edit the scalar implementation in [engine/algorithms](../engine/algorithms). Then run the generator with Python 3.9 or newer from the repository root.
+Edit the [signal graph](../engine/algorithms/README.md) for the family, for example [PCM70 Chamber](../engine/algorithms/PCM70/chamber.dsp). The generator writes both the general C++ next to the source and the specialized kernel in `engine/optimized`. Direct changes to either generated file will be overwritten. Then run the generator with Python 3.9 or newer from the repository root.
 
 ```sh
 python3 tools/generate.py
 python3 tools/generate.py --check
-python3 tests/test_simplify.py
+python3 -m unittest discover -s tests
 ```
 
 Each [layout](../tools/layouts) uses an asterisk for a variable word and a number for a checked constant. For 224X, the generator uses range analysis. It stops on unfamiliar expression structures. After a structural change, review the layout and the selection logic in [engine.cpp](../engine/engine.cpp). The repository includes the generated C++ so regular builds require no research files or generation step.
 
-After specialization, [simplify.py](../tools/simplify.py) folds fixed selectors and arithmetic, traces live values backwards from outputs and side effects, and inlines short expressions used once. The remaining temporary IDs match their scalar definitions. Gaps in the numbering are expected. A delay read must stay on its original side of a write even when the indices look different. A zero gain may still require accumulator clipping. The [generator tests](../tests/test_simplify.py) cover these cases.
+The [graph reader](../tools/graph.py) expands the primitives into ordered integer operations. Both emitters share this representation. After specialization, [simplify.py](../tools/simplify.py) folds fixed selectors and arithmetic, traces live values backwards from outputs and side effects, and inlines short expressions used once. Signal names follow the source where possible. Intermediate products and partial sums can disappear during specialization. A delay read must stay on its original side of a write even when the indices look different. A zero gain may still require accumulator clipping. The [generator tests](../tests/test_simplify.py) cover these cases.
 
 ### Comparing two builds sample by sample
 
