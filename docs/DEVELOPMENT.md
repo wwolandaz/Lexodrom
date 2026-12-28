@@ -24,6 +24,8 @@ Fader changes pass through [Panel::applyPosition](../engine/controllers/panel.cp
 
 [Tempo sync](../engine/sync.cpp) uses the bank's `ControlRole` and `SyncRoute` fields, so changing an on-screen label does not change its function. The [sync regression](../tests/sync_test.cpp) checks 299 programs across 3 tempos, 16 note values and 7 reference taps against the 0.1.18 checksum.
 
+[VST3 automation](../plugin/automation.hpp) merges parameter queues by sample offset. Program selection precedes fader changes at the same offset. Stepped parameters hold their values between points. Continuous faders interpolate between points and map to the selected program's detents. In offline mode the engine constructs the requested program at the event boundary. Real-time playback keeps program loading on the worker thread. Transport reset reuses the active program's delay banks, resampling filters and loader.
+
 AU and VST3 share the [LX01 codec](../engine/state_codec.cpp). Numbers are little-endian 32-bit values. The signature and total size precede the active program's string ID, bypass state, quality, global settings and program records. Strings carry their byte length and arrays start with an entry count. Parameter entries pair a key with an integer value.
 
 The reader skips unknown parameters and restores missing ones to factory defaults. It rejects unknown active programs, duplicate keys, truncated data, out-of-range values and unsupported versions before changing the bank. The maximum block size is 1 MiB.
@@ -78,6 +80,8 @@ On Apple Silicon the stereo resampler can compute up to four output phases in pa
 ## Local testing
 
 Pass `-DLEXODROM_STRICT=ON` when configuring CMake to treat warnings in the engine and editor as errors. Vendor SDKs have separate warning settings.
+
+On macOS, `ctest --preset mac` runs the [automation and reset checks](../tests/automation.inc) against the plug-ins in the build directory. Run `build-mac/tests/transport_test all` to repeat reset comparisons on all 299 programs. To run the existing regression host against the local bundles, set `LEXODROM_TEST_PLUGINS="$PWD/build-mac/plugins"` for that invocation.
 
 On macOS, [the installer](../packaging/install-mac.sh) backs up existing bundles to `~/Library/Application Support/Lexodrom/Backups`. The [host test script](../tests/mac.sh) verifies that the installed files match the local build. It runs auval, the Steinberg validator when available on PATH, both editor tests and audio comparisons against saved metrics. Reports and screenshots go to `build-mac/results`. Run `bash tests/sanitize.sh` for editor tests under AddressSanitizer and UndefinedBehaviorSanitizer.
 

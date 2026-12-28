@@ -1,4 +1,6 @@
 #include "units.hpp"
+#include "ducking.hpp"
+#include "tempo_types.hpp"
 #include "echo480.hpp"
 #include "predelay.hpp"
 #include "rt_scale.hpp"
@@ -444,6 +446,77 @@ string hostLabel(const Snapshot &s, int i, int raw) {
 double tap(const Snapshot &s, int i, int raw) {
     return Context(s, i).read(raw).value;
 }
+optional<int> parseGlobal(int id, int current, string_view text) {
+    if (unsigned(id) >= Start || text.size() > 192)
+        return {};
+    const string normalized = clean(text);
+    string_view input = normalized;
+    const auto &range = spec[id];
+    if (id == Program) {
+        for (int p = 0; p < Count; ++p)
+            if (clean(bank[p].name) == input)
+                return p;
+        return {};
+    }
+    if (id == SyncNote) {
+        for (int i = 0; i <= range.hi; ++i)
+            if (clean(relex::tempo::Choice::names[i]) == input)
+                return i;
+        return {};
+    }
+    if (id == Reference) {
+        if (input == "auto")
+            return 0;
+        if (input.starts_with("tap"))
+            input.remove_prefix(3);
+        if (input.size() == 1 && input[0] >= '0' && input[0] <= '0' + range.hi)
+            return input[0] - '0';
+        return {};
+    }
+    if (id >= External) {
+        if (input == "on" || input == "1")
+            return 1;
+        if (input == "off" || input == "0")
+            return 0;
+        return {};
+    }
+    if (input == "off" && (id == LF || id == HF || id == Ring))
+        return range.initial;
+    if (id == Ring) {
+        namespace dyn = relex::dynamics;
+        const bool duck = input.starts_with("duck");
+        const bool comp = input.starts_with("comp");
+        if (duck || comp)
+            input.remove_prefix(4);
+        if (!duck && (input == "inf" || input == "inf:1"))
+            return range.hi;
+        const bool negative = input.starts_with('-');
+        auto x = numeric(input);
+        if (!x)
+            return {};
+        if (!comp && (duck || input == "db" || negative ||
+                      (input.empty() && current < dyn::center))) {
+            if (!input.empty() && input != "db")
+                return {};
+            return max(0, dyn::center - int(round(abs(*x))));
+        }
+        if (*x <= 0 || (!input.empty() && input != ":1"))
+            return {};
+        return dyn::ratioSlot(*x);
+    }
+    auto number = numeric(input);
+    if (!number)
+        return {};
+    const auto unit = id == Wet ? "%" : (id == LF || id == HF) ? "Hz"
+                      : (id == Attack || id == Release || id == CompAtk || id == CompRel) ? "ms"
+                      : "dB";
+    auto value = convert(*number, input, unit);
+    if (!value)
+        return {};
+    const double factor = id == Input || id == Output || id == Wet ? 10. : 1.;
+    return int(floor(clamp(*value * factor, double(range.lo), double(range.hi)) + .5));
+}
+
 optional<int> parse(const Snapshot &s, int i, string_view text) {
     if (unsigned(i) >= unsigned(bank[s.program].n) || text.size() > 192)
         return {};

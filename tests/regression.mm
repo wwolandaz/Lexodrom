@@ -49,7 +49,7 @@ static OSStatus feed(void *ctx, AudioUnitRenderActionFlags *, const AudioTimeSta
 }
 struct Hosts {
     AudioUnit au = nullptr;
-    CFBundleRef bundle;
+    CFBundleRef bundle, localAU = nullptr;
     IPluginFactory *factory;
     IComponent *fx{};
     IAudioProcessor *proc{};
@@ -62,7 +62,22 @@ struct Hosts {
     ProcessContext ctx{};
     Hosts() {
         AudioComponentDescription desc = {'aufx', 'Lxdr', 'Rlex', 0, 0};
-        auto unit = AudioComponentFindNext(nullptr, &desc);
+        NSString *plugins = [NSProcessInfo processInfo].environment[@"LEXODROM_TEST_PLUGINS"];
+        AudioComponent unit;
+        if (plugins) {
+            // Isolate the build-tree AU from the installed version and the system cache.
+            auto path = [plugins stringByAppendingPathComponent:@"Lexodrom.component"];
+            auto url = [NSURL fileURLWithPath:path isDirectory:YES];
+            localAU = CFBundleCreate(nullptr, (__bridge CFURLRef)url);
+            REQUIRE(localAU && CFBundleLoadExecutable(localAU));
+            auto createAU = (AudioComponentFactoryFunction)CFBundleGetFunctionPointerForName(
+                localAU, CFSTR("LexodromFactory"));
+            REQUIRE(createAU);
+            desc.componentSubType = 'LxTs';
+            unit = AudioComponentRegister(&desc, CFSTR("Lexodrom: Test"), EXPECTED_AU_VERSION, createAU);
+        } else {
+            unit = AudioComponentFindNext(nullptr, &desc);
+        }
         REQUIRE(unit);
         UInt32 ver = 0;
         OK(AudioComponentGetVersion(unit, &ver));
@@ -77,10 +92,10 @@ struct Hosts {
             OK(AudioUnitSetProperty(au, kAudioUnitProperty_StreamFormat, scope, 0, &fmt, len));
         AURenderCallbackStruct cb{feed, &x};
         OK(AudioUnitSetProperty(au, kAudioUnitProperty_SetRenderCallback, 1, 0, &cb, sizeof cb));
-        NSURL *url =
-            [NSURL fileURLWithPath:[NSHomeDirectory() stringByAppendingPathComponent:
-                                                          @"Library/Audio/Plug-Ins/VST3/Lexodrom.vst3"]
-                       isDirectory:YES];
+        auto folder = plugins ?: [NSHomeDirectory() stringByAppendingPathComponent:
+                                                     @"Library/Audio/Plug-Ins/VST3"];
+        NSURL *url = [NSURL fileURLWithPath:[folder stringByAppendingPathComponent:@"Lexodrom.vst3"]
+                                isDirectory:YES];
         bundle = CFBundleCreate(nullptr, (__bridge CFURLRef)url);
         REQUIRE(bundle && CFBundleLoadExecutable(bundle));
         auto entry =
@@ -110,6 +125,8 @@ struct Hosts {
     }
     ~Hosts() {
         AudioComponentInstanceDispose(au);
+        if (localAU)
+            CFRelease(localAU);
         proc->release();
         ctl->release();
         fx->terminate();
@@ -284,10 +301,15 @@ void more(Hosts &h, State s, vector<array<float, 2>> &ref) {
 #include "names.inc"
 #include "pickup.inc"
 #include "joint.inc"
+#include "automation.inc"
 int main(int argc, char **argv) {
     @autoreleasepool {
         REQUIRE(argc >= 4);
         Hosts h;
+        if (string_view(argv[1]) == "automation") {
+            automation(h);
+            return 0;
+        }
         if (string_view(argv[1]) == "legacy") {
             NSData *file = [NSData dataWithContentsOfFile:[NSString stringWithUTF8String:argv[2]]];
             REQUIRE(file.length == 58692);

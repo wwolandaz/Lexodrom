@@ -5,6 +5,7 @@
 #include "panel.hpp"
 #include "late_chorus70.hpp"
 #include "motion70_api.hpp"
+#include "transport.hpp"
 #include "ambience480.hpp"
 #include <cstring>
 #include <array>
@@ -225,8 +226,20 @@ struct rd_engine {
         }
     };
     explicit rd_engine(size_t i) : preset(presets[i]), dsp(preset.info.model), panel(preset) {
+        initialize({});
+        if (preset.info.model == 70)
+            for (int j = 0; j < panel.spec.count; ++j) {
+                const Field &field = panel.spec.fields[j];
+                if (field.role != RoomSize && field.curves.size() &&
+                    field.curves.begin()->kind == Duration) {
+                    durationKey = field.info.key;
+                    previous = std::make_unique<Dsp>();
+                }
+            }
+    }
+    void initialize(std::vector<Oscillator> storage) {
         std::copy_n(preset.initial, preset.info.edge_count, dsp.p);
-        motion.emplace(*preset.movement, dsp.p);
+        motion.emplace(*preset.movement, dsp.p, std::move(storage));
         if (preset.clock)
             motion->decay.reset(*preset.clock);
         panel.init(*motion);
@@ -239,17 +252,33 @@ struct rd_engine {
             }
         }
         chooseGraph();
-        if (preset.info.model == 70)
-            for (int j = 0; j < panel.spec.count; ++j) {
-                const Field &field = panel.spec.fields[j];
-                if (field.role != RoomSize && field.curves.size() &&
-                    field.curves.begin()->kind == Duration) {
-                    durationKey = field.info.key;
-                    previous = std::make_unique<Dsp>();
-                }
-            }
     }
 };
+void lx::resetProgram(rd_engine *e) {
+    auto clear = [](Dsp &d) {
+        std::fill(d.a.begin(), d.a.end(), 0);
+        std::fill(d.b.begin(), d.b.end(), 0);
+        std::fill_n(d.s, std::size(d.s), 0);
+        std::fill_n(d.p, std::size(d.p), 0);
+        std::fill_n(d.invalid, std::size(d.invalid), false);
+        for (auto &bank : d.missing)
+            std::fill_n(bank, std::size(bank), false);
+        d.invalidate = d.overload = false;
+    };
+    clear(e->dsp);
+    if (e->previous)
+        clear(*e->previous);
+    e->frame = e->fading = 0;
+    e->frozen = false;
+    e->previousProcess = nullptr;
+    std::fill_n(e->input, std::size(e->input), 0);
+    auto storage = e->motion->releaseStorage();
+    e->motion.reset();
+    // The panel holds pointers to its own field array. Rebuild it at its final address.
+    std::destroy_at(&e->panel);
+    std::construct_at(&e->panel, e->preset);
+    e->initialize(std::move(storage));
+}
 namespace {
 // Bind the public host slots to the graph bank by stable identifier.
 const auto &publicBank() {

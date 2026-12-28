@@ -36,7 +36,10 @@ public:
         }
         l=a.l;r=a.r;
         if (++write==capacity) write=0;
-        if (valid<capacity-1) ++valid;
+        // Once the fade to bypass ends the caller stops clocking the ring.
+        // Frozen samples must not become audible on the next activation.
+        if (!active()) valid=0;
+        else if (valid<capacity-1) ++valid;
     }
 };
 struct Sync {

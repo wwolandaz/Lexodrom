@@ -15,6 +15,14 @@ int main() {
     Bank defaults;
     Snapshot s;
     int i = 0, v = 0, controls = 0, positions = 0;
+    for (i = 0; i < Start; ++i)
+        for (v = spec[i].lo; v <= spec[i].hi; ++v)
+            CHECK(units::parseGlobal(i, defaults.get(i), defaults.label(i, Default, v)) == v);
+    CHECK(units::parseGlobal(HF, 20000, "4 kHz") == 4000);
+    CHECK(units::parseGlobal(Release, 350, "1,5 s") == 1500);
+    CHECK(!units::parseGlobal(Input, 0, "7 ms"));
+    CHECK(!units::parseGlobal(Wet, 0, "NaN"));
+    CHECK(!units::parseGlobal(SyncNote, 0, "1/3"));
     for (int p = 0; p < Count; p++) {
         s = defaults.snapshot(p);
         for (i = 0; i < bank[p].n; i++) {

@@ -1,4 +1,5 @@
 #include "output70.h"
+#include "transport.hpp"
 #include "motion70_api.hpp"
 #include "attenuation.hpp"
 #include <algorithm>
@@ -33,6 +34,15 @@ int rd70_mix_block(const rd70_levels *level, const int32_t *mono, const int32_t 
     }
     return RD_OK;
 }
+static bool factoryLevels(rd70_unit &u) {
+    return !rd_position(u.dsp.get(), 0, &u.mix) && !rd_position(u.dsp.get(), 1, &u.fx) &&
+           !rd70_output_levels(u.mix, u.fx, &u.level);
+}
+void lx::resetProgram(rd70_unit *u) {
+    resetProgram(u->dsp.get());
+    factoryLevels(*u);
+    rg::selectFactory70(u->dsp.get());
+}
 rd70_unit *rd70_create(const char *id) {
     if (!id || std::strncmp(id, "70-", 3))
         return nullptr;
@@ -40,8 +50,7 @@ rd70_unit *rd70_create(const char *id) {
     if (!u)
         return nullptr;
     u->dsp.reset(rd_create(id));
-    if (!u->dsp || rd_position(u->dsp.get(), 0, &u->mix) || rd_position(u->dsp.get(), 1, &u->fx) ||
-        rd70_output_levels(u->mix, u->fx, &u->level))
+    if (!u->dsp || !factoryLevels(*u))
         return nullptr;
     return u.release();
 }

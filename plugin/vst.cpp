@@ -5,7 +5,7 @@
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
-#include "pluginterfaces/vst/ivstparameterchanges.h"
+#include "automation.hpp"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #ifdef _WIN32
 #include "winview.hpp"
@@ -59,6 +59,7 @@ class Plugin final : public SingleComponentEffect {
     lx::Core core;
     std::shared_ptr<int> zoom = std::make_shared<int>(lx::DefaultZoomMs);
     double rate = 44100;
+    bool offline = false;
 
   public:
     static FUnknown *create(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
@@ -113,6 +114,7 @@ class Plugin final : public SingleComponentEffect {
         if (s.symbolicSampleSize != kSample32 || !(s.sampleRate >= 8000 && s.sampleRate <= 384000))
             return kResultFalse;
         rate = s.sampleRate;
+        offline = s.processMode == kOffline;
         core.state->hostHz = rate;
         ++core.state->version;
         return SingleComponentEffect::setupProcessing(s);
@@ -123,7 +125,7 @@ class Plugin final : public SingleComponentEffect {
             return kResultOk;
         }
         try {
-            core.prepare(rate);
+            core.prepare(rate, offline);
         } catch (...) {
             return kResultFalse;
         }
@@ -155,8 +157,6 @@ class Plugin final : public SingleComponentEffect {
     tresult PLUGIN_API getParamValueByString(ParamID k, Vst::TChar *text, ParamValue &value) override {
         if (!text || k >= lx::Params)
             return kInvalidArgument;
-        if (k < lx::Start)
-            return SingleComponentEffect::getParamValueByString(k, text, value);
         std::string str;
         for (int j = 0; j < 128 && text[j]; ++j) {
             if (text[j] > 127)
@@ -165,7 +165,8 @@ class Plugin final : public SingleComponentEffect {
         }
         auto &b = *core.state;
         int p = b.selected();
-        auto raw = lx::units::parse(b.snapshot(p), k - lx::Start, str);
+        auto raw = k < lx::Start ? lx::units::parseGlobal(k, b.get(k), str)
+                                 : lx::units::parse(b.snapshot(p), k - lx::Start, str);
         if (!raw)
             return kResultFalse;
         value = b.norm(k, p, *raw);
@@ -241,19 +242,13 @@ class Plugin final : public SingleComponentEffect {
     tresult PLUGIN_API process(ProcessData &d) override {
         if (auto *c = d.processContext; c && (c->state & ProcessContext::kTempoValid))
             core.state->clock(c->tempo);
-        if (auto *changes = d.inputParameterChanges)
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < changes->getParameterCount(); i++) {
-                    auto *q = changes->getParameterData(i);
-                    if (!q || !q->getPointCount() || bool(q->getParameterId()) != pass)
-                        continue;
-                    int32 offset;
-                    ParamValue x;
-                    if (q->getPoint(q->getPointCount() - 1, offset, x) == kResultOk)
-                        setParamNormalized(q->getParameterId(), x);
-                }
-        if (d.numSamples <= 0 || !d.numOutputs || !d.outputs)
+        auto &bank = *core.state;
+        lx::Automation events(d.inputParameterChanges, bank, d.numSamples);
+        // Hosts can flush parameters with no audio buses or zero samples.
+        if (d.numSamples <= 0 || !d.numOutputs || !d.outputs) {
+            events.apply(bank, std::max(1, int(d.numSamples)) - 1);
             return kResultOk;
+        }
         if (d.symbolicSampleSize != kSample32)
             return kResultFalse;
         auto input = [&](int i, int ch) -> float * {
@@ -265,13 +260,26 @@ class Plugin final : public SingleComponentEffect {
                        : nullptr;
         };
         auto &o = d.outputs[0];
-        if (o.numChannels < 1 || !o.channelBuffers32 || !o.channelBuffers32[0])
+        if (o.numChannels < 1 || !o.channelBuffers32 || !o.channelBuffers32[0]) {
+            events.apply(bank, d.numSamples - 1);
             return kResultOk;
-        auto right = input(0, 1);
-        auto keyR = input(1, 1);
-        core.process(input(0, 0), right, input(1, 0), keyR, o.channelBuffers32[0],
-                     o.numChannels > 1 ? o.channelBuffers32[1] : nullptr, d.numSamples,
-                     d.inputs && d.numInputs && d.inputs[0].numChannels > 1);
+        }
+        const auto *left = input(0, 0), *right = input(0, 1);
+        const auto *keyL = input(1, 0), *keyR = input(1, 1);
+        auto *outR = o.numChannels > 1 ? o.channelBuffers32[1] : nullptr;
+        const bool stereo = d.inputs && d.numInputs && d.inputs[0].numChannels > 1;
+        try {
+            for (int pos = 0; pos < d.numSamples;) {
+                int end = events.apply(bank, pos);
+                core.process(left ? left + pos : nullptr, right ? right + pos : nullptr,
+                             keyL ? keyL + pos : nullptr, keyR ? keyR + pos : nullptr,
+                             o.channelBuffers32[0] + pos, outR ? outR + pos : nullptr, end - pos, stereo);
+                pos = end;
+            }
+        } catch (...) {
+            // Offline program creation may fail. Never unwind through the host ABI.
+            return kResultFalse;
+        }
         o.silenceFlags = 0;
         return kResultOk;
     }

@@ -129,15 +129,18 @@ class Core {
     std::atomic<Lane *> pending{}, retired{};
     std::atomic<bool> quit{false};
     std::thread loader;
+    bool offline = false;
     double rate = 48000;
     int fade = 0, ramp = 0;
     uint64_t applied = 0;
+    void finishFade();
+    void updateProgram();
 
   public:
     std::shared_ptr<Bank> state;
     Core();
     ~Core();
-    void prepare(double sr);
+    void prepare(double sr, bool offlineRender = false);
     void stop();
     void reset();
     static unsigned latency(double sr, int quality = converter::Live);

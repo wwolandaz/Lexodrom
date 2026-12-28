@@ -17,7 +17,9 @@ double Oscillator::advance() {
     y = old * sine + y * cosine;
     return old;
 }
-Modulators::Modulators(const Model &m, int *p) : spec(m), pcm(m.id), vintage(m.id, p) {
+Modulators::Modulators(const Model &m, int *p, std::vector<Oscillator> storage)
+    : tones(std::move(storage)), spec(m), pcm(m.id), vintage(m.id, p) {
+    tones.clear();
     if (m.spin300)
         spin300.start(*m.spin300);
     if (m.spin) {

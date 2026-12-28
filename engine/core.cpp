@@ -6,6 +6,7 @@
 #include "tempo_sync.hpp"
 #include "relex_dsp.h"
 #include "output70.h"
+#include "transport.hpp"
 #include "headroom_meter.hpp"
 void lx_absolute224(rd_engine *, const int *, const int *, const int *);
 bool lx_overload70(const rd70_unit *) noexcept;
@@ -22,6 +23,7 @@ bool lx_overload70(const rd70_unit *) noexcept;
 extern "C" {
 struct Pair;
 Pair *pair_create(double);
+void pair_reset(Pair *);
 float pair_in(Pair *, float);
 float pair_out(Pair *, int, float);
 }
@@ -246,6 +248,26 @@ class Lane {
                            : m == 2 ? D::Relex480
                                     : D::Relex300);
         span = std::max(1u, unsigned(std::lround(rate * .005)));
+        initialize(s);
+    }
+    void reset(const Snapshot &s) {
+        if (pcm)
+            resetProgram(pcm.get());
+        else
+            resetProgram(unit.get());
+        if (pins)
+            pair_reset(pins.get());
+        io->reset();
+        pad.fill({});
+        idx = offset = prior = blend = smooth = 0;
+        quality = -1;
+        send.reset();
+        filter = {};
+        std::destroy_at(&drive);
+        std::construct_at(&drive, native(pr.model));
+        initialize(s);
+    }
+    void initialize(const Snapshot &s) {
         for (int i = 0; i < pr.n; i++)
             prev[i] = pr.c[i].initial;
         update(s, true);
@@ -387,7 +409,7 @@ void Core::stop() {
     delete current;
     current = nullptr;
 }
-void Core::prepare(double sr) {
+void Core::prepare(double sr, bool offlineRender) {
     stop();
     if (!(sr >= 8000 && sr <= 384000))
         throw runtime_error("rate");
@@ -406,7 +428,10 @@ void Core::prepare(double sr) {
     applied = 0;
     fade = 0;
     quit = false;
-    // Only the loader and lifecycle methods allocate and dispose reverb instances.
+    offline = offlineRender;
+    if (offline)
+        return;
+    // During playback only the loader and lifecycle methods own allocation.
     loader = thread([this, token]() mutable {
         while (!quit) {
             delete retired.exchange(nullptr);
@@ -425,8 +450,53 @@ void Core::prepare(double sr) {
         }
     });
 }
+void Core::finishFade() {
+    if (!old)
+        return;
+    if (offline)
+        delete old;
+    else
+        retired.store(old);
+    old = nullptr;
+    fade = 0;
+}
 void Core::reset() {
-    prepare(rate);
+    if (!current)
+        return;
+    finishFade();
+    current->reset(state->snapshot(current->program));
+    mix->bus.reset();
+    applied = 0;
+    state->headroom = 0;
+    state->reduction = 1;
+    state->detector = 0;
+}
+void Core::updateProgram() {
+    Lane *next;
+    if (offline) {
+        // Offline renders can outrun a background loader. Build exactly at
+        // the event boundary, including a second change during a fade.
+        const auto token = state->request.load();
+        if (token == current->serial)
+            return;
+        next = new Lane(state->snapshot(state->selected()), rate, token);
+        finishFade();
+    } else {
+        // There is only one retirement slot. Keep it free throughout a fade.
+        if (old || retired.load())
+            return;
+        next = pending.exchange(nullptr);
+        if (!next)
+            return;
+        if (next->serial != state->request) {
+            retired.store(next);
+            return;
+        }
+    }
+    old = current;
+    current = next;
+    fade = ramp;
+    applied = 0;
 }
 void Core::process(const float *l, const float *r, const float *kl, const float *kr, float *outL,
                    float *outR, unsigned n, bool stereo) {
@@ -436,18 +506,7 @@ void Core::process(const float *l, const float *r, const float *kl, const float 
             fill_n(outR, n, 0);
         return;
     }
-    if (!old && !retired.load()) {
-        if (auto *next = pending.exchange(nullptr)) {
-            if (next->serial != state->request)
-                retired.store(next);
-            else {
-                old = current;
-                current = next;
-                fade = ramp;
-                applied = 0;
-            }
-        }
-    }
+    updateProgram();
     auto v = state->version.load();
     if (applied != v) {
         auto s = state->snapshot(current->program);
@@ -486,10 +545,8 @@ void Core::process(const float *l, const float *r, const float *kl, const float 
             float f = min(1.f, float(fade) / (ramp - mix->delay));
             z[0] += (x - z[0]) * f;
             z[1] += (y - z[1]) * f;
-            if (!--fade) {
-                retired.store(old);
-                old = nullptr;
-            }
+            if (!--fade)
+                finishFade();
         }
         mix->bus.process(z, L, R, kl ? kl[j] : 0, kr ? kr[j] : kl ? kl[j] : 0);
         if (!isfinite(z[0]))

@@ -11,6 +11,7 @@
 #include "vintage.hpp"
 #include "group224.hpp"
 #include <vector>
+#include <utility>
 #include "spin300.hpp"
 namespace rg {
 // Coefficients of c + a*cos(w*t) + b*sin(w*t), calibrated in graph units.
@@ -222,7 +223,8 @@ class Modulators {
         const class Panel *panel = nullptr;
     } stop;
     int chorusCode = 0;
-    Modulators(const Model &m, int *p);
+    Modulators(const Model &m, int *p, std::vector<Oscillator> storage = {});
+    std::vector<Oscillator> releaseStorage() { return std::move(tones); }
     void tune(double rate, double depth);
     void flange(int lane, int initial, int value, bool stereo);
     void sample(Dsp &d, int left, int right);
