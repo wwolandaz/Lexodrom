@@ -1,6 +1,6 @@
 # Lexodrom
 
-[Download Lexodrom 0.1.20](https://github.com/wwolandaz/relex/releases/tag/lexodrom-v0.1.20) · [Developer guide](docs/DEVELOPMENT.md) · [Browse all 299 presets](docs/PRESETS.md) · [GPL-3.0-only](LICENSE)
+[Download Lexodrom 0.1.21](https://github.com/wwolandaz/relex/releases/tag/lexodrom-v0.1.21) · [Developer guide](docs/DEVELOPMENT.md) · [Browse all 299 presets](docs/PRESETS.md) · [GPL-3.0-only](LICENSE)
 
 Lexodrom is a stereo reverb and delay plug-in for macOS and Windows. One searchable bank brings together 299 programs based on the Lexicon 224X, PCM70, 480L and 300L. It runs locally without firmware images, an external emulator or a network connection.
 
