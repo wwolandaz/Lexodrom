@@ -137,7 +137,7 @@ Motion::Motion(const char *id, const Profile *source) : spec(source) {
         // A factory envelope already below the silence floor has just
         // completed a release, which also reduces the meter by three.
         if (envelope.peak < 23 * 256)
-            clock.meter -= 3;
+            clock.meter.release();
     }
     slow = spec->service->onset * 1000;
     if (spec->gate)
@@ -184,13 +184,17 @@ void Binding::write(int *p, int value, int polarity, int offset) const {
 // Free-running service rates in audio frames. Timing is approximate.
 void Motion::sample(Dsp &d, int x) {
     detector.step(x, d.overload);
-    if (spec->clock.start) {
-        elapse(1);
+    if (spec->clock.start || spec->gate) {
         const bool v3 = spec->id[3] == '3';
         if (clock.now % 32 == (v3 ? 15 : 7))
             adcValue = conversion;
         if (clock.now % 32 == (v3 ? 19 : 11))
             conversion = detector.read(106);
+    }
+    if (spec->gate && !spec->clock.start)
+        ++clock.now;
+    if (spec->clock.start) {
+        elapse(1);
         if (clock.poll / 96 <= clock.now)
             clock.step(*this, adcValue);
         while (clock.first < clock.end && clock.queue[clock.first].frame <= clock.now) {
@@ -205,11 +209,21 @@ void Motion::sample(Dsp &d, int x) {
     }
     const auto &service = *spec->service;
     const bool slowTick = slow <= 0;
-    if (fast <= 0 || slowTick || spec->gate) {
+    if (fast <= 0 || slowTick) {
         const int adc = detector.read();
 
         if (fast <= 0) {
             fast = 69;
+            if (wave.every) {
+                // Hall readers and the detector share controller time.
+                // Approximate the calibrated period as a release scan.
+                // Peak holds still take time even with all gains at zero.
+                const int peak = clock.observePeak(adc) ? RoomClock::peakCycles : 0;
+                const int saved = envelope.level ? 0 : RoomClock::releaseCycles - RoomClock::trackingCycles;
+                countdown += (peak - saved) * 1000 / 96;
+            }
+            if (spec->gate && !gate.open && !gate.wait)
+                gate.retriggerPeak = std::max(gate.retriggerPeak, adcValue);
             if (envelope.level)
                 envelope.service(adc, true);
         }
@@ -230,9 +244,11 @@ void Motion::sample(Dsp &d, int x) {
         gainWait = service.latch[0];
         // Updating all multipliers occupies the same service loop that
         // polls the detector. Account for the serial work on both clocks.
-        const int busy = service.latch[gainIndex - 1] + 7;
+        const int busy = gainWriteFrames();
         slow += busy * 1000;
         fast += busy;
+        if (wave.every)
+            countdown += busy * 1000;
     }
     if (gainIndex && --gainWait <= 0) {
         int i = spec->gainCount - gainIndex;

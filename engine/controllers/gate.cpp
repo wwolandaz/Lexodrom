@@ -10,39 +10,39 @@ void Gate::start(const GateSpec &s) {
 
 // The counter starts empty on recall. A transition back to the open state
 // loads the selected hold. A sustained source does not spend that budget.
-// ADC peak and the slower envelope scan run on separate clocks.
+// The detector compares the logarithmic input with the held meter. A
+// short pulse and a long plateau need not release at the same ADC code.
 void Gate::detect(int adc, int period) {
     if (position == 639) {
-        hold = peak = last = 0;
+        hold = last = retriggerPeak = 0;
+        meter = {};
+        divider = 8;
         open = true;
         falling = false;
         return;
     }
-    peak = std::max(peak, adc);
     if (--scan > 0)
         return;
     scan = period;
-    const bool hit = adc > 0 && (adc > last || adc * 2 >= peak);
-    if (!open && adc > last) {
+    // During STOP the fast scans can latch a new attack between slow polls.
+    adc = std::max(adc, retriggerPeak);
+    retriggerPeak = 0;
+    const bool tracking = meter.track(Envelope::logLevel(adc, false));
+    if (--divider == 0) {
+        divider = 8;
+        meter.release();
+    }
+    if ((!open && adc > last) || ((!open || falling) && adc && tracking)) {
         open = true;
         hold = position - 384;
         falling = false;
-        peak = adc;
-    } else if (open && peak) {
-        if (falling && hit) {
-            falling = false;
-            peak = adc;
-            hold = position - 384;
-        }
-        if (adc * 2 < peak)
+    } else if (open && (last || falling) && (!adc || !tracking)) {
+        if (hold > 0) {
             falling = true;
-        if (falling) {
-            if (hold > 0)
-                --hold;
-            else {
-                open = false;
-                falling = false;
-            }
+            --hold;
+        } else {
+            open = false;
+            falling = false;
         }
     }
     last = adc;
@@ -83,36 +83,42 @@ void Panel::stopped(Modulators &m, int *p) const {
         }
     }
     const auto &time = pcm.spec->service->gate[g.recallBand];
+    // Native factory gates start at the first envelope scan. A STOP
+    // or delay edit uses the separate phase measured after the edit.
+    const bool factoryGate = pcm.spec->gate && g.recallBand == 1;
     if (!g.initialized) {
+        g.divider = pcm.spec->envelope.divider;
         g.initialized = true;
         g.current = high;
         g.low = low;
         g.clocked = time.active != 0 && g.position != 639;
         g.remaining = time.count;
-        g.untilPoll = (time.first - 80 + time.phase) * 1000;
+        const int onset = factoryGate ? pcm.spec->service->onset : time.first - 80 + time.phase;
+        g.untilPoll = onset * 1000;
         g.scan = pcm.spec->service->onset / 1000 + 1;
     }
     const bool before = g.open;
     const int period = hall ? 568 : plate ? 572 : 596;
-    const int input = pcm.detector.read();
+    const int input = pcm.spec->gate ? pcm.adcValue : pcm.detector.read();
     if (!g.clocked || g.position == 639) {
         g.detect(input, g.falling ? period : pcm.spec->service->period / 1000);
     } else if (!g.wait) {
         // During a serial band ramp the attenuation counter cannot run.
         // Keep the fractional scan time so successive frames do not
         // accumulate rounding error.
-        g.peak = std::max(g.peak, input);
         g.untilPoll -= 1000;
         if (g.untilPoll <= 0) {
             g.scan = 1;
             g.detect(input, 1);
-            g.untilPoll += g.falling || !g.open ? 1000 * period : g.peak ? time.active : time.quiet;
+            g.untilPoll += g.falling || !g.open ? 1000 * period : input ? time.active : time.quiet;
             if (g.open && --g.remaining <= 0)
                 g.remaining = std::max(1, pcm.envelope.rate);
         }
     }
     if (before != g.open) {
-        g.wait = g.clocked ? std::max(1, (hall ? 65 : 154) - time.phase) : (hall ? 20 : 86);
+        // Native STOP starts writing bands about 96 frames after the scan.
+        const int lead = hall ? 65 : factoryGate ? 96 : 154;
+        g.wait = g.clocked ? std::max(1, lead - time.phase) : (hall ? 20 : 86);
         g.publish = 0;
     }
     const int dstMid = g.open ? high : value(15), dstLow = g.open ? low : value(14);
@@ -148,6 +154,9 @@ void Panel::stopped(Modulators &m, int *p) const {
             const int left =
                 g.open ? 0 : (g.clocked ? std::max(0, g.remaining - 1) : pcm.envelope.rate / 2);
             g.publish = (g.clocked ? (hall ? 75 : 94) : g.wait) + left * period;
+            // An immediately due gain bank occupies the same serial link.
+            if (!g.open && native && !left)
+                g.wait += pcm.gainWriteFrames();
         }
     }
     if (g.lane && --g.spacing <= 0) {

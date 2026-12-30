@@ -45,3 +45,8 @@ target_link_libraries(render_bank PRIVATE lexodrom)
 # Manual wall-clock measurements, deliberately excluded from CTest.
 add_executable(bench EXCLUDE_FROM_ALL bench.cpp)
 target_link_libraries(bench PRIVATE lexodrom)
+
+add_executable(pcm70_test pcm70_test.cpp)
+target_include_directories(pcm70_test PRIVATE ../engine/controllers)
+target_link_libraries(pcm70_test PRIVATE lexodrom)
+add_test(NAME pcm70_control COMMAND pcm70_test)

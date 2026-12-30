@@ -60,7 +60,9 @@ struct GateSpec {
 };
 struct Gate {
     int position = 639, current = 0, low = 0;
-    int hold = 0, peak = 0, last = 0, scan = 0, wait = 0, publish = 0;
+    LevelMeter meter;
+    int hold = 0, last = 0, scan = 0, wait = 0, publish = 0;
+    int divider = 8, retriggerPeak = 0;
     int lane = 0, spacing = 0;
     int untilPoll = 0, remaining = 0;
     int recallBand = 0;
@@ -102,6 +104,7 @@ struct Motion {
         if (pendingRate > 0 && (pendingRate -= frames) <= 0 && !envelope.falling)
             envelope.period = envelope.rate;
     }
+    int gainWriteFrames() const { return spec->service->latch[spec->gainCount - 1] + 7; }
     int countdown = 0, gainStep = 0, gainIndex = 0, gainWait = 0, target = 0;
     int fast = 0, slow = 0;
     int gains[12]{};

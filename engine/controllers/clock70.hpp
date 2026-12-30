@@ -10,7 +10,27 @@ struct PollPhase {
     bool ready = false, pending = false, completing = false;
 };
 
+// Slow logarithmic headroom scan shared by the meter and STOP detector.
+struct LevelMeter {
+    int average = 16, held = 23;
+    bool track(int energy) {
+        average = (7 * average + energy) / 8;
+        if (energy > held || (energy >= 207 && energy >= average) || energy - average >= 40)
+            held = energy;
+        return energy == held;
+    }
+    void release() { held = held > 3 ? held - 3 : 0; }
+};
+
 struct RoomClock {
+    static constexpr int peakCycles = 13;
+    static constexpr int trackingCycles = 146, releaseCycles = 277;
+    bool observePeak(int value) {
+        if (value < highest)
+            return false;
+        highest = value;
+        return true;
+    }
     int64_t now = 0, poll = 0, interrupt = 169, publication = 0;
     int phase = 0, job = 0, adc = 0, highest = 0;
     int64_t nextStep = 0;
@@ -21,7 +41,7 @@ struct RoomClock {
     void rotate(int key, int from, int to);
     void filterStep(Motion &m, int64_t keyTime, int64_t valueTime);
     void step(Motion &m, int sample);
-    int average = 16, meter = 23;
+    LevelMeter meter;
     struct Update {
         int64_t frame;
         int lane, gain, attenuation;

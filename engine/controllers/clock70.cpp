@@ -120,20 +120,18 @@ int RoomClock::service(Motion &m) {
         return elapsed;
     };
     if (job == 1) {
-        const bool hit = adc >= highest;
-        if (hit)
-            highest = adc;
+        const bool hit = observePeak(adc);
         if (!previous)
-            return hit ? 159 : 146;
+            return trackingCycles + peakCycles * hit;
         const bool rising = adc > e.last;
         const bool record = adc >= e.maximum;
         e.service(adc, true);
         if (previous == e.level) {
             if (!rising)
-                return (record ? 277 : 270) + 13 * hit;
+                return (record ? releaseCycles : 270) + peakCycles * hit;
             return levelCost(adc) + 200 + 11 * (adc == 1);
         }
-        return m.optimize ? restore(levelCost(adc) + (hit ? 424 : 411) - 7 * (!record)) + 172
+        return m.optimize ? restore(levelCost(adc) + 411 + peakCycles * hit - 7 * (!record)) + 172
                           : levelCost(adc) + 424;
     }
     const int input = std::max(e.maximum, adc);
@@ -144,11 +142,11 @@ int RoomClock::service(Motion &m) {
     const int delta = held - e.history[e.oldest];
     const bool update = e.count == 1, release = e.divider == 1;
     const bool clipped = (attack ? energy * 256 : e.peak) < e.decay;
-    // Meter ballistics consume time even though they do not enter
-    // the audio graph. Thresholds are inferred from integer observations.
-    average = (7 * average + energy) / 8;
+    const int heldMeter = meter.held;
+    meter.track(energy);
+    const int average = meter.average;
     int smooth = 341 - 42 * (energy < average);
-    if (energy == meter && energy >= average)
+    if (energy == heldMeter && energy >= average)
         smooth = 311;
     if (energy - average >= 40)
         smooth = 294;
@@ -156,10 +154,8 @@ int RoomClock::service(Motion &m) {
         smooth = 273;
     if (fall)
         smooth += e.falling ? 21 : delta < 0 ? 66 : delta >= 24 ? 99 : 83;
-    if (energy > meter || (energy >= 207 && energy >= average) || energy - average >= 40)
-        meter = energy;
     if (release)
-        meter = std::max(0, meter - 3);
+        meter.release();
     e.service(adc, false);
     int elapsed = 257 - 4 * (input > adc) + levelCost(input) + 80 * attack;
     const bool restored = previous > e.level;
